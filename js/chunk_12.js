@@ -200,7 +200,7 @@ pages.home=()=>{
  const late=state.tasks.filter(t=>!t.done&&t.date<=now());
  setPage('Yaşam Alanlarım',(late.length?row('go:calendar','Bekleyen görevler · '+late.length,'Bell'):'')+(cards?`<div class="${state.grid?'grid':''}">${cards}</div>`:note('Buraya henüz kayıt eklemedin.'))+
  row('new:'+tab,['Yeni yaşam alanı','Yeni plan','Yeni kültür'][tab],'Plus')+row('go:diary','Günlüklerim','NotebookPen'),
- 0,button('go:discover',svg('Compass')+'Keşfet','discover')+icon('grid',state.grid?'Rows2':'LayoutGrid','Görünüm değiştir'),tabs(tabTitles,tab,'homeTab'),true);
+ 0,icon('grid',state.grid?'Rows2':'LayoutGrid','Görünüm değiştir'),tabs(tabTitles,tab,'homeTab'),true);
  fireGentleNudge();
 };
 function spaceEditor(k,existing=null,clone=false){
@@ -258,7 +258,7 @@ const fmtLog=x=>x.kind==='Gider'?x.title+' · '+decimalTR(x.value)+' TL':x.metri
 function dayList(records){
  const dates=Array.from(new Set(records.map(x=>x.date.slice(0,10))));
  if(!dates.length)return note('Henüz kayıt yok. İlk gözlemini ekleyebilirsin.');
- return dates.map((day,j)=>`<details ${j?'':'open'}><summary>${esc(new Date(day+'T12:00').toLocaleDateString('tr-TR',{dateStyle:'long'}))} · ${records.filter(x=>x.date.startsWith(day)).length}</summary>`+records.filter(x=>x.date.startsWith(day)).map(x=>`<hr><div class="hstack"><b>${esc(fmtLog(x))}</b>${icon('logMenu:'+x.id,'Ellipsis','Kaydı düzenle')}</div>${desc(`${x.date.slice(-5)} · ${x.kind} · ${state.spaces.find(s=>s.id===x.space)?.name}`)}${x.note?`<p class="clip">${esc(x.note)}</p>`:''}${x.photo?pic(x.photo,'hero'):''}${x.share?desc('Paylaşıma hazır · Yalnızca bu cihazda'):''}`).join('')+'</details>').join('');
+ return dates.map((day,j)=>`<details ${j?'':'open'}><summary>${esc(new Date(day+'T12:00').toLocaleDateString('tr-TR',{dateStyle:'long'}))} · ${records.filter(x=>x.date.startsWith(day)).length}</summary>`+records.filter(x=>x.date.startsWith(day)).map(x=>`<hr><div class="hstack"><b>${esc(fmtLog(x))}</b>${icon('logMenu:'+x.id,'Ellipsis','Kaydı düzenle')}</div>${desc(`${x.date.slice(-5)} · ${x.kind} · ${state.spaces.find(s=>s.id===x.space)?.name}`)}${x.note?`<p class="clip">${esc(x.note)}</p>`:''}${x.photo?pic(x.photo,'hero'):''}`).join('')+'</details>').join('');
 }
 pages.diary=()=>setPage('Günlüklerim',action('record:Gözlem','Gün ekle','Plus')+dayList([...state.logs].sort((a,b)=>b.date.localeCompare(a.date))));
 pages.discover=()=>setPage('Keşfet',note('Bu cihazda paylaşmaya ayırdığın kayıtlar. İnternette yayımlanmaz.')+dayList(state.logs.filter(x=>x.share).sort((a,b)=>b.date.localeCompare(a.date))));
@@ -321,7 +321,7 @@ function record(kind='Gözlem',prefill='',old=null){
  let body=spaceSelect(old?.space)+field('date','Tarih ve saat',old?.date||now(),'datetime-local','required')+
  (m?select('metric','Parametre',metrics.map(k=>[k,k+(metricNames[k]?' ('+metricNames[k]+')':'')]),old?.metric||prefill)+decimal('value','Ölçülen değer',old?.value,'required')+(old?'':row('unknown','Bilmiyorum · Gözlem ekle','NotebookPen')):
  field('title','Başlık',old?.title||prefill||kind,'text','required maxlength="100"')+(cost?decimal('value','Tutar (TL)',old?.value,'min="0" required'):''));
- body+=memo('note','Ayrıntılar',old?.note)+photoField+(old?.photo?toggle('remove','Fotoğrafı kaldır'):'')+toggle('share','Keşfet için ayır · bu cihazda',old?.share);
+ body+=memo('note','Ayrıntılar',old?.note)+photoField+(old?.photo?toggle('remove','Fotoğrafı kaldır'):'');
  dialog(kind,body,(v,photo)=>{
   const value=m||cost?number(v.value):null;
   if(m&&!validReading(v.metric,value))throw Error('Ölçüm aralığını kontrol et.');
@@ -1815,7 +1815,7 @@ function showAuthModal(){
    state.onboarded=true;applyLang();
   },'Profili kaydet ve başla');
 }
-pages.profile=()=>setPage('Profil',block(`<div class="hstack">${pic(state.avatar||'cube','round')}<span><b>${esc(state.profile||'Yerel profil')}</b>${state.username?`<div style="font-size:.82rem;color:var(--accent,#34d399)">@${esc(state.username)}</div>`:''}${desc((state.googleSync?'Google yedekleme bağlı · ':'')+state.spaces.length+' yaşam alanı · '+state.logs.length+' kayıt')}</span>${icon('editProfile','Pencil','Profili düzenle')}</div>`)+stack(row('authModal','Hesap & Google Yedekleme','User',state.googleSync?'Google depolama bağlı':'Yerel cihaz depolaması')+row('langPick','Dil / Language','Globe',langNames[state.lang||'tr']||'Türkçe')+row('favorites','Favorilerim','Star')+row('go:discover','Paylaşıma ayırdıklarım','Eye')+row('go:diary','Günlüklerim','NotebookPen')+row('customQuick','Hızlı işlemler','Settings')+row('toggleNudges','Nazik bakım uyarıları','Bell',state.nudgesOff?'Kapalı · Açmak için dokun':'Açık · Kapatmak için dokun'))+
+pages.profile=()=>setPage('Profil',block(`<div class="hstack">${pic(state.avatar||'cube','round')}<span><b>${esc(state.profile||'Yerel profil')}</b>${state.username?`<div style="font-size:.82rem;color:var(--accent,#34d399)">@${esc(state.username)}</div>`:''}${desc((state.googleSync?'Google yedekleme bağlı · ':'')+state.spaces.length+' yaşam alanı · '+state.logs.length+' kayıt')}</span>${icon('editProfile','Pencil','Profili düzenle')}</div>`)+stack(row('authModal','Hesap & Google Yedekleme','User',state.googleSync?'Google depolama bağlı':'Yerel cihaz depolaması')+row('langPick','Dil / Language','Globe',langNames[state.lang||'tr']||'Türkçe')+row('favorites','Favorilerim','Star')+row('go:diary','Günlüklerim','NotebookPen')+row('customQuick','Hızlı işlemler','Settings')+row('toggleNudges','Nazik bakım uyarıları','Bell',state.nudgesOff?'Kapalı · Açmak için dokun':'Açık · Kapatmak için dokun'))+
  title('Verilerim')+stack(row('backup','Yedek indir','Download',state.lastBackup?'Son yedek · '+timeString(state.lastBackup):'Henüz yedek alınmadı')+row('restore','Yedekten yükle','Upload'))+desc('0.51.0 · Exodex. Verilerin güvenle saklanır. Görseller temsilidir.'),4,icon('settings','Menu','Ayarlar'),'',true);
 Object.assign(handlers,{
  authModal(){showAuthModal()},
