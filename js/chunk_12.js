@@ -123,6 +123,12 @@ nav .active span{animation:exoTabPop .26s cubic-bezier(.22,1,.36,1)}
 :root[data-theme="blue"] input,:root[data-theme="blue"] select,:root[data-theme="blue"] textarea{background:#eaf2f7;border-color:#23445735;color:#0f2c3f}
 :root[data-theme="blue"] dialog .card{background:#e7f0f6}
 :root[data-theme="blue"] hr{background:#0f2c3f1e}
+:root[data-theme="oled"]{--bg:#09090b;--fg:#f4f4f5;--acc:#e4e4e7;--mut:#a1a1aa;--card:#141417;--pale:#222227;--nut:#18181b;--shadow:0 6px 16px rgba(0,0,0,0.6);background:#000000}
+:root[data-theme="oled"] input,:root[data-theme="oled"] select,:root[data-theme="oled"] textarea{background:#111114;border-color:rgba(244,244,245,0.18);color:#f4f4f5}
+:root[data-theme="oled"] dialog .card{background:#1c1c21}
+:root[data-theme="oled"] hr{background:rgba(244,244,245,0.12)}
+:root[data-theme="oled"] nav{color:#f4f4f5}
+:root[data-theme="oled"] nav .active span{background:#f4f4f5;color:#09090b}
 `;
  document.head.appendChild(st);
 }
@@ -2095,7 +2101,7 @@ pages.issueCatalog=(catIdx=0)=>{
  setPage(issues[idx]||'Hastalık Rehberi',contextPicker()+note('Bu rehber bilgi ve ilk müdahale amaçlıdır; ağır veya belirsiz vakalarda egzotik veteriner desteği al.')+cards+action('logIssue:'+idx,'Bu kategoride gözlem kaydet','NotebookPen','secondary'),1);
 };
 const langNames={tr:'Türkçe',en:'English',de:'Deutsch'};
-const themeNames={light:'Krem & Doğa (Varsayılan)',dark:'Gece Ormanı (Karanlık)',blue:'Okyanus & Kum (Mavi)'};
+const themeNames={light:'Krem & Doğa (Varsayılan)',dark:'Gece Ormanı (Karanlık)',oled:'Saf Karanlık (AMOLED Siyah)',blue:'Okyanus & Kum (Mavi)'};
 function applyTheme(){
  const th=state.theme||'light';
  if(th==='light')document.documentElement.removeAttribute('data-theme');
@@ -2138,6 +2144,7 @@ Object.assign(handlers,{
   const opts=[
    ['light','Krem & Doğa (Varsayılan)','Sıcak krem, orman yeşili ve toprak kahve',['#f1debc','#216347','#563b2d']],
    ['dark','Gece Ormanı (Karanlık)','Göz yormayan koyu orman yeşili & zümrüt',['#0c1713','#34d399','#2c1f17']],
+   ['oled','Saf Karanlık (AMOLED Siyah)','Klasik sade siyah, yüksek kontrast & pil dostu',['#09090b','#e4e4e7','#18181b']],
    ['blue','Okyanus & Kum (Mavi)','Krem-kahve uyumunun deniz ve kum tonları',['#e3edf3','#1a6585','#234457']]
   ];
   dialog('Tema / Görünüm Seç',
