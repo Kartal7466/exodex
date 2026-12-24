@@ -213,7 +213,7 @@ window._picsLoaded = 0;
  const el=document.getElementById("exoSplash"),cvs=document.getElementById("exoSplashCvs");
  if(!el||!cvs)return;
  const ctx=cvs.getContext("2d"),msg=document.getElementById("exoSplashMsg"),bar=document.getElementById("exoSplashBar");
- let pct=0,ready=false,done=false,t=0;
+ let pct=0,ready=false,done=false,t=0,t0=Date.now();
  const bubs=Array.from({length:12},(_,i)=>({x:34+((i*17)%190),y:150,r:1.8+(i%3)*1.1,spd:0.7+(i%4)*0.35}));
  function finish(){
   if(done)return;done=true;
@@ -223,18 +223,21 @@ window._picsLoaded = 0;
  }
  window._exoSplashReady=()=>{ready=true;};
  window.addEventListener("load",()=>{ready=true;});
- setTimeout(()=>{ready=true;},6500);
+ setTimeout(()=>{ready=true;},9500);
  function draw(){
   if(done)return;
   t++;
-  const target=ready?100:Math.min(88,pct+0.9);
-  pct+=ready?Math.max(1.8,(100-pct)*0.14):Math.min(1.1,(target-pct)*0.08+0.45);
+  const elap=Date.now()-t0;
+  const pl=window._picsLoaded||0;
+  const allReady=(ready&&pl>=5&&elap>=3400)||(elap>=9500);
+  const target=allReady?100:Math.min(92,16+(pl/5)*70+(elap/3400)*10);
+  pct+=allReady?Math.max(1.2,(100-pct)*0.10):Math.max(0.22,(target-pct)*0.045);
   if(pct>100)pct=100;
   if(bar)bar.style.width=Math.round(pct)+"%";
   if(msg){
-   if(pct<28)msg.textContent="Taban ve bitkiler hazırlanıyor...";
-   else if(pct<68)msg.textContent="Akvaryum suyu dolduruluyor... %"+Math.round(pct);
-   else if(pct<99)msg.textContent="Canlılar yerleşiyor... %"+Math.round(pct);
+   if(pct<25)msg.textContent="Taban ve bitkiler hazırlanıyor...";
+   else if(pct<65)msg.textContent="Akvaryum suyu dolduruluyor... %"+Math.round(pct);
+   else if(pct<99)msg.textContent="Görseller ve canlılar yerleşiyor... %"+Math.round(pct);
   }
   ctx.clearRect(0,0,260,190);
   // Tank içi kırpma alanı
@@ -309,7 +312,7 @@ window._picsLoaded = 0;
   // Akvaryum cam çerçevesi
   ctx.strokeStyle="rgba(167,243,208,0.65)";ctx.lineWidth=2.6;
   ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.stroke();
-  if(ready&&pct>=99.5){finish();return;}
+  if(allReady&&pct>=99.5){finish();return;}
   requestAnimationFrame(draw);
  }
  requestAnimationFrame(draw);
