@@ -609,13 +609,21 @@ pages.calc=(tabIdx=0)=>{
 pages.sim=()=>{
  const t=current()||{width:27,depth:27,height:27,water:0,type:0,stock:[]};
  const simState=scene.simState||(scene.simState={
-  habType:0,water:0,w:'',d:'',h:'',
+  habType:0,shape:0,water:0,w:'',d:'',h:'',
   waterLvl:0,sub:'Yok',subH:'',
   decor:'Yok',autoSpin:false,
   species:[],
   yaw:-0.58,pitch:0.36
  });
+ if(simState.shape===undefined)simState.shape=0;
  if(!simState.species){simState.species=[];}
+ const shapeOpts=['Köşeli (Dikdörtgen / Küp)','Silindir / Kavanoz (Köşesiz)','Küre / Fanus (Köşesiz)'];
+ const calcSimVol=()=>{
+  const sw=number(simState.w)||0,sd=number(simState.d)||0,shv=number(simState.h)||0;
+  if(simState.shape===1)return sw>0&&shv>0?Math.round(Math.PI*(sw/2)*(sw/2)*shv)/1000:null;
+  if(simState.shape===2)return sw>0?Math.round((4/3)*Math.PI*Math.pow(sw/2,3))/1000:null;
+  return liters(sw,sd,shv);
+ };
 
  // Yaşam alanı türüne göre ortam, taban, dekor ve su doluluğu kuralları
  const isLandHab=[1,2,5].includes(simState.habType);
@@ -714,6 +722,11 @@ pages.sim=()=>{
  }
 
  const waterSelectHtml=`<label>Ortam<select name="water">${waterOpts.map(([val,lbl])=>`<option value="${val}" ${simState.water===val?'selected':''}>${lbl}</option>`).join('')}</select></label>`;
+ const dimHtml=simState.shape===1
+  ?duo(decimal('width','Çap (cm)',simState.w,'min="5" max="300"'),decimal('height','Yükseklik (cm)',simState.h,'min="5" max="200"'))
+  :simState.shape===2
+   ?decimal('width','Çap (cm)',simState.w,'min="5" max="200"')
+   :duo(decimal('width','En (cm)',simState.w,'min="5" max="300"'),decimal('depth','Derinlik (cm)',simState.d,'min="5" max="200"'))+decimal('height','Yükseklik (cm)',simState.h,'min="5" max="150"');
 
  setPage('3D Kurulum Simülasyonu',contextPicker()+
   `<div class="card" style="padding:10px;margin-bottom:12px"><canvas id="sim3d" width="480" height="300" style="width:100%;height:auto;border-radius:12px;background:radial-gradient(circle at 30% 15%,#163228,#07110d);touch-action:none;cursor:grab"></canvas>`+
@@ -721,8 +734,9 @@ pages.sim=()=>{
   `${desc('Parmağınla/fareyle sürükleyerek 3D alanı döndür.')}</div>`+
   block(`<form id="sim">
    ${duo(select('habType','1. Yaşam alanı türü',habitats.slice(0,6),simState.habType,true),waterSelectHtml)}
-   ${duo(decimal('width','En (cm)',simState.w,'min="10" max="300"'),decimal('depth','Derinlik (cm)',simState.d,'min="10" max="200"'))}
-   ${duo(decimal('height','Yükseklik (cm)',simState.h,'min="10" max="150"'),select('sub','Taban malzemesi',Object.keys(activeSubs),simState.sub))}
+   ${select('shape','Form / Şekil (Köşeli veya Köşesiz)',shapeOpts,simState.shape,true)}
+   ${dimHtml}
+   ${select('sub','Taban malzemesi',Object.keys(activeSubs),simState.sub)}
    ${isLandHab?decimal('subH','Taban yüksekliği (cm)',simState.subH,'min="0" max="25"'):duo(decimal('subH','Taban yüksekliği (cm)',simState.subH,'min="0" max="25"'),decimal('waterPct','Su doluluğu (%)',Math.round(simState.waterLvl*100),'min="0" max="100"'))}
    ${select('decor','Dekor / Hardscape',decorOpts,simState.decor)}
   </form><div id="answer"></div>`)+
@@ -790,37 +804,39 @@ pages.sim=()=>{
 
  function update(e){
   const v=Object.fromEntries(new FormData($('#sim')));
-  const newHab=+v.habType||0;
-  const habChanged=newHab!==simState.habType;
-  simState.habType=newHab;
-  if(habChanged){
-   if([1,2,5].includes(newHab)){simState.water=3;simState.waterLvl=0;simState.sub='Yok';}
-   else if(newHab===0){simState.water=0;simState.sub='Yok';}
-   else{simState.water=0;simState.sub='Yok';}
+  const newHab=+v.habType||0,newShape=+v.shape||0;
+  const habChanged=newHab!==simState.habType,shapeChanged=newShape!==simState.shape;
+  simState.habType=newHab;simState.shape=newShape;
+  if(habChanged||shapeChanged){
+   if(habChanged){
+    if([1,2,5].includes(newHab)){simState.water=3;simState.waterLvl=0;simState.sub='Yok';}
+    else{simState.water=0;simState.sub='Yok';}
+    if(newHab===4&&!shapeChanged)simState.shape=1; // Jararyum seçilince otomatik Silindir/Kavanoz!
+   }
    return render(true);
   }
   simState.water=+v.water??simState.water;
   simState.w=v.width===''?'':Math.max(0,number(v.width)||0);
-  simState.d=v.depth===''?'':Math.max(0,number(v.depth)||0);
-  simState.h=v.height===''?'':Math.max(0,number(v.height)||0);
+  simState.d=simState.shape===0?(v.depth===''?'':Math.max(0,number(v.depth)||0)):simState.w;
+  simState.h=simState.shape===2?simState.w:(v.height===''?'':Math.max(0,number(v.height)||0));
   simState.sub=v.sub||'Yok';
   simState.subH=v.subH===''?'':Math.max(0,number(v.subH)||0);
   simState.decor=v.decor||'Yok';
   if(!isLandHab&&v.waterPct!==undefined)simState.waterLvl=simState.water===3?0:Math.max(0,Math.min(1,(number(v.waterPct)||0)/100));
-  const gross=liters(simState.w,simState.d,simState.h);
-  $('#answer').innerHTML=gross?facts([['Brüt hacim',decimalTR(gross)+' L'],['Taban malzemesi',decimalTR(liters(simState.w,simState.d,simState.subH||0)*1.5)+' kg']]):'';
+  const gross=calcSimVol();
+  $('#answer').innerHTML=gross?facts([['Brüt hacim',decimalTR(gross)+' L'],['Taban malzemesi',decimalTR((gross*(number(simState.subH)||0)/Math.max(1,number(simState.h)||1))*1.5)+' kg']]):'';
   renderSpeciesSection();
  }
  $('#sim').oninput=update;update();
 
- // Akıcı 60fps 3D Perspektif Motoru (Üstten bakış garantili, sakin doğal hareket, detaylı canlılar)
+ // Akıcı 60fps 3D Perspektif Motoru (Üstten bakış garantili, köşeli/silindir/küre desteği, sakin doğal hareket)
  if(window._simRaf){cancelAnimationFrame(window._simRaf);window._simRaf=0;}
  const cvs=$('#sim3d');
  const ctx=cvs&&cvs.getContext?cvs.getContext('2d'):null;
  if(ctx){
   let drag=false,lx=0,ly=0,frame=0;
   let curSub=number(simState.subH)||0,curWtr=simState.waterLvl||0;
-  const bubbles=Array.from({length:10},(_,i)=>({x:(Math.sin(i*7.3)*0.38),z:(Math.cos(i*4.1)*0.38),y:Math.random(),r:1.2+(i%3)*0.5,spd:0.002+(i%3)*0.0008}));
+  const bubbles=Array.from({length:10},(_,i)=>({x:(Math.sin(i*7.3)*0.36),z:(Math.cos(i*4.1)*0.36),y:Math.random(),r:1.2+(i%3)*0.5,spd:0.002+(i%3)*0.0008}));
   const aquaLight=ctx.createRadialGradient(160,24,10,240,120,230);
   aquaLight.addColorStop(0,'rgba(140,235,255,0.22)');aquaLight.addColorStop(1,'rgba(0,0,0,0)');
   const landLight=ctx.createRadialGradient(160,24,10,240,120,230);
@@ -831,7 +847,6 @@ pages.sim=()=>{
   const up=()=>{drag=false;};
   cvs.onmousedown=down;cvs.ontouchstart=down;cvs.onmousemove=move;cvs.ontouchmove=move;cvs.onmouseup=up;cvs.ontouchend=up;
 
-  // DÜZELTİLDİ: Pozitif pitch artık kamerayı YUKARI kaldırıp üstten aşağı baktırır (alttan görünüm ASLA olmaz!)
   function proj(x,y,z){
    const cy=Math.cos(simState.yaw),sy=Math.sin(simState.yaw),cp=Math.cos(simState.pitch),sp=Math.sin(simState.pitch);
    const x1=x*cy-z*sy,z1=x*sy+z*cy;
@@ -842,6 +857,10 @@ pages.sim=()=>{
   function poly(pts,fill,stroke,lw=1.2){
    ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();
    if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke();}
+  }
+  function ring(y,rx,rz,n=28){
+   const pts=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2;pts.push(proj(Math.cos(a)*rx,y,Math.sin(a)*rz));}
+   return pts;
   }
   function draw(){
    if(!document.querySelector('#sim3d')){window._simRaf=0;return;}
@@ -855,11 +874,11 @@ pages.sim=()=>{
    const isLandNow=simState.water===3||[1,2,5].includes(simState.habType);
    ctx.fillStyle=isLandNow?landLight:aquaLight;ctx.fillRect(0,0,480,300);
 
-   const sw=number(simState.w)||0,sd=number(simState.d)||0,shv=number(simState.h)||0;
+   const sw=number(simState.w)||0,sd=simState.shape===0?(number(simState.d)||0):sw,shv=simState.shape===2?sw:(number(simState.h)||0);
    if(sw<=0||sd<=0||shv<=0){
     ctx.fillStyle='rgba(220,248,238,0.75)';ctx.font='600 14px system-ui,sans-serif';ctx.textAlign='center';
-    ctx.fillText('En, Derinlik ve Yükseklik (cm) girerek',240,142);
-    ctx.fillText('3B yaşam alanını oluştur.',240,164);
+    ctx.fillText(simState.shape===2?'Çap (cm) girerek 3B fanusu oluştur.':simState.shape===1?'Çap ve Yükseklik (cm) girerek 3B kavanozu oluştur.':'En, Derinlik ve Yükseklik (cm) girerek',240,142);
+    if(simState.shape===0)ctx.fillText('3B yaşam alanını oluştur.',240,164);
     window._simRaf=requestAnimationFrame(draw);return;
    }
 
@@ -868,17 +887,26 @@ pages.sim=()=>{
    const hw=W/2,hd=D/2,hh=H/2;
    const box=(y0,y1)=>[[-hw,y0,-hd],[hw,y0,-hd],[hw,y0,hd],[-hw,y0,hd],[-hw,y1,-hd],[hw,y1,-hd],[hw,y1,hd],[-hw,y1,hd]].map(p=>proj(...p));
 
-   const sh=box(-hh-0.04,-hh-0.04);
-   poly([sh[0],sh[1],sh[2],sh[3]],'rgba(0,0,0,0.34)');
+   if(simState.shape===0){
+    const sh=box(-hh-0.04,-hh-0.04);
+    poly([sh[0],sh[1],sh[2],sh[3]],'rgba(0,0,0,0.34)');
+   }else{
+    poly(ring(-hh-0.04,hw,hd),'rgba(0,0,0,0.34)');
+   }
 
    const subCol=subColors[simState.sub];
-   const subFrac=Math.min(0.45,curSub/Math.max(1,simState.h));
+   const subFrac=Math.min(0.45,curSub/Math.max(1,shv));
    const floorY=-hh+H*subFrac;
    if(subCol&&subFrac>0.005){
-    const s=box(-hh,floorY);
-    poly([s[0],s[1],s[5],s[4]],subCol);poly([s[1],s[2],s[6],s[5]],subCol);
-    poly([s[2],s[3],s[7],s[6]],subCol);poly([s[3],s[0],s[4],s[7]],subCol);
-    poly([s[4],s[5],s[6],s[7]],subCol,'rgba(255,255,255,0.14)',1);
+    if(simState.shape===0){
+     const s=box(-hh,floorY);
+     poly([s[0],s[1],s[5],s[4]],subCol);poly([s[1],s[2],s[6],s[5]],subCol);
+     poly([s[2],s[3],s[7],s[6]],subCol);poly([s[3],s[0],s[4],s[7]],subCol);
+     poly([s[4],s[5],s[6],s[7]],subCol,'rgba(255,255,255,0.14)',1);
+    }else{
+     const r0=ring(-hh,hw,hd),r1=ring(floorY,hw,hd);
+     poly(r0,subCol);poly(r1,subCol,'rgba(255,255,255,0.16)',1);
+    }
    }
 
    const dec=simState.decor||'Kaya + Kök';
@@ -1032,16 +1060,35 @@ pages.sim=()=>{
    drawables.sort((a,b)=>b.z-a.z).forEach(d=>d.fn());
 
    if(curWtr>0.02){
-    const wpts=box(floorY,waterTop);
-    poly([wpts[0],wpts[1],wpts[5],wpts[4]],'rgba(40,165,200,0.14)');
-    poly([wpts[2],wpts[3],wpts[7],wpts[6]],'rgba(40,165,200,0.19)');
-    poly([wpts[4],wpts[5],wpts[6],wpts[7]],'rgba(120,230,250,0.24)','rgba(170,245,255,0.48)',1.2);
+    if(simState.shape===0){
+     const wpts=box(floorY,waterTop);
+     poly([wpts[0],wpts[1],wpts[5],wpts[4]],'rgba(40,165,200,0.14)');
+     poly([wpts[2],wpts[3],wpts[7],wpts[6]],'rgba(40,165,200,0.19)');
+     poly([wpts[4],wpts[5],wpts[6],wpts[7]],'rgba(120,230,250,0.24)','rgba(170,245,255,0.48)',1.2);
+    }else{
+     poly(ring(waterTop,hw*0.97,hd*0.97),'rgba(120,230,250,0.24)','rgba(170,245,255,0.48)',1.2);
+    }
    }
 
-   const g=box(-hh,hh);
-   const edges=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
-   ctx.strokeStyle='rgba(220,248,238,0.78)';ctx.lineWidth=1.5;
-   for(const [a,b] of edges){ctx.beginPath();ctx.moveTo(g[a][0],g[a][1]);ctx.lineTo(g[b][0],g[b][1]);ctx.stroke();}
+   if(simState.shape===0){
+    const g=box(-hh,hh);
+    const edges=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+    ctx.strokeStyle='rgba(220,248,238,0.78)';ctx.lineWidth=1.5;
+    for(const [a,b] of edges){ctx.beginPath();ctx.moveTo(g[a][0],g[a][1]);ctx.lineTo(g[b][0],g[b][1]);ctx.stroke();}
+   }else if(simState.shape===1){
+    const rb=ring(-hh,hw,hd),rt=ring(hh,hw,hd);
+    poly(rb,null,'rgba(220,248,238,0.65)',1.5);
+    poly(rt,null,'rgba(220,248,238,0.85)',1.6);
+    const leftB=rb.reduce((a,b)=>a[0]<b[0]?a:b),rightB=rb.reduce((a,b)=>a[0]>b[0]?a:b);
+    const leftT=rt.reduce((a,b)=>a[0]<b[0]?a:b),rightT=rt.reduce((a,b)=>a[0]>b[0]?a:b);
+    ctx.strokeStyle='rgba(220,248,238,0.78)';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(leftB[0],leftB[1]);ctx.lineTo(leftT[0],leftT[1]);ctx.moveTo(rightB[0],rightB[1]);ctx.lineTo(rightT[0],rightT[1]);ctx.stroke();
+   }else{
+    const [cx,cy,cz,cs]=proj(0,0,0);
+    ctx.strokeStyle='rgba(220,248,238,0.82)';ctx.lineWidth=1.6;
+    ctx.beginPath();ctx.arc(cx,cy,hw*100*cs,0,Math.PI*2);ctx.stroke();
+    poly(ring(hh*0.82,hw*0.58,hd*0.58),null,'rgba(220,248,238,0.85)',1.5);
+   }
    window._simRaf=requestAnimationFrame(draw);
   }
   draw();
