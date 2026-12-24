@@ -75,6 +75,7 @@ function download(filename,contents,mime){
 }
 function dialog(t,inner,onSave=null,submit='Kaydet'){
  modal.innerHTML=`<header><h1>${esc(t)}</h1>${icon('close','X','Kapat')}</header><form>${inner}<p class="danger" role="alert"></p>${onSave?`<button class="primary" type="submit">${esc(submit)}</button>`:''}</form>`;
+ if(typeof translateDOM==='function')translateDOM(modal);
  if(!modal.open)modal.showModal();modal.scrollTop=0;
  const form=modal.querySelector('form');
  form.onsubmit=async ev=>{
@@ -2128,6 +2129,22 @@ const _i18n={
   'Saf Karanlık (AMOLED Siyah)':'Pure Dark (AMOLED Black)','Okyanus & Kum (Mavi)':'Ocean & Sand (Blue)',
   'Verilerin güvenle saklanır. Görseller temsilidir.':'Your data is stored safely. Images are illustrative.',
   'Sürükleyerek döndür · İki parmakla veya +/− ile yakınlaştır.':'Drag to rotate · Pinch or use +/− to zoom.',
+  'Canlı ansiklopedisi':'Species Encyclopedia','Hastalık ve sorun rehberleri':'Disease & Issue Guides',
+  'Tema / Görünüm Seç':'Choose Theme / Appearance','Dil / Language Seç':'Choose Language',
+  'Profil bilgileri':'Profile info','Verilerimi indir':'Download my data','Boş kurulumla başla':'Start with empty setup',
+  'Mevcut alana ekle':'Add to active habitat','Canlı':'Species','Bitki':'Plant','Ekipman veya malzeme':'Equipment or material','Gider':'Expense',
+  'Gözlem':'Observation','Ölçüm':'Measurement','Bakım':'Maintenance','Hatırlatıcı':'Reminder','Özelleştir':'Customize',
+  'Canlılar ve bitkiler':'Species & Plants','Takipler':'Tracking','Bireysel sağlık, karantina ve üreme':'Individual health, quarantine & breeding',
+  'Hesaplayıcılar':'Calculators','Ekipman ve malzemeler':'Equipment & Materials','3D Akvaryum simülasyonu':'3D Aquarium Simulator',
+  'Sağlık ve sorunlar':'Health & Issues','Son ölçümler':'Recent Measurements','Ölçüm ekle':'Add measurement','Toplu ölçüm':'Batch measurement',
+  'Bakım kaydı':'Maintenance Log','İşlem ekle':'Add action','Planla':'Schedule','Bakım takvimi':'Care Calendar',
+  'Beslenme ve gübreleme':'Feeding & Fertilizing','Gün ekle':'Add entry','Düzenle':'Edit','Kaydı sil':'Delete entry',
+  'Yaşam alanı türü':'Habitat type','1. Yaşam alanı türü':'1. Habitat type','Form / Şekil (Köşeli veya Köşesiz)':'Shape (Box or Curved)',
+  'Ortam':'Environment','Taban malzemesi':'Substrate','Taban yüksekliği (cm)':'Substrate height (cm)','Su doluluğu (%)':'Water level (%)',
+  'Dekor / Hardscape':'Decor / Hardscape','Dal / Kök sayısı (0-6)':'Wood / Root count (0-6)','Kaya sayısı (0-8)':'Rock count (0-8)',
+  'En (cm)':'Width (cm)','Derinlik (cm)':'Depth (cm)','Yükseklik (cm)':'Height (cm)','Çap (cm)':'Diameter (cm)',
+  'Brüt hacim':'Gross volume','Simülasyondaki canlılar ve bitkiler':'Species & plants in simulation',
+  'Akvaryum':'Aquarium','Teraryum':'Terrarium','Vivaryum':'Vivarium','Paludaryum':'Paludarium','Jararyum':'Jararium','Formikaryum':'Formicarium',
   'yaşam alanı':'habitats','kayıt':'logs','Bekleyen görevler':'Pending tasks','Son yedek':'Last backup'
  },
  de:{
@@ -2153,6 +2170,22 @@ const _i18n={
   'Saf Karanlık (AMOLED Siyah)':'Reines Schwarz (AMOLED)','Okyanus & Kum (Mavi)':'Ozean & Sand (Blau)',
   'Verilerin güvenle saklanır. Görseller temsilidir.':'Deine Daten werden sicher gespeichert. Bilder sind symbolisch.',
   'Sürükleyerek döndür · İki parmakla veya +/− ile yakınlaştır.':'Ziehen zum Drehen · Zoomen mit zwei Fingern oder +/−.',
+  'Canlı ansiklopedisi':'Arten-Enzyklopädie','Hastalık ve sorun rehberleri':'Krankheits- & Problemratgeber',
+  'Tema / Görünüm Seç':'Design / Thema wählen','Dil / Language Seç':'Sprache wählen',
+  'Profil bilgileri':'Profildaten','Verilerimi indir':'Daten herunterladen','Boş kurulumla başla':'Mit leerem Setup starten',
+  'Mevcut alana ekle':'Zum aktiven Habitat hinzufügen','Canlı':'Art','Bitki':'Pflanze','Ekipman veya malzeme':'Technik oder Material','Gider':'Ausgabe',
+  'Gözlem':'Beobachtung','Ölçüm':'Messung','Bakım':'Pflege','Hatırlatıcı':'Erinnerung','Özelleştir':'Anpassen',
+  'Canlılar ve bitkiler':'Arten & Pflanzen','Takipler':'Verlauf','Bireysel sağlık, karantina ve üreme':'Gesundheit, Quarantäne & Zucht',
+  'Hesaplayıcılar':'Rechner','Ekipman ve malzemeler':'Technik & Materialien','3D Akvaryum simülasyonu':'3D-Aquarium-Simulator',
+  'Sağlık ve sorunlar':'Gesundheit & Probleme','Son ölçümler':'Letzte Messungen','Ölçüm ekle':'Messung hinzufügen','Toplu ölçüm':'Sammelmessung',
+  'Bakım kaydı':'Pflegeprotokoll','İşlem ekle':'Aktion hinzufügen','Planla':'Planen','Bakım takvimi':'Pflegekalender',
+  'Beslenme ve gübreleme':'Fütterung & Düngung','Gün ekle':'Eintrag hinzufügen','Düzenle':'Bearbeiten','Kaydı sil':'Eintrag löschen',
+  'Yaşam alanı türü':'Habitat-Typ','1. Yaşam alanı türü':'1. Habitat-Typ','Form / Şekil (Köşeli veya Köşesiz)':'Form (Eckig oder Rund)',
+  'Ortam':'Umgebung','Taban malzemesi':'Bodengrund','Taban yüksekliği (cm)':'Bodenhöhe (cm)','Su doluluğu (%)':'Wasserstand (%)',
+  'Dekor / Hardscape':'Deko / Hardscape','Dal / Kök sayısı (0-6)':'Wurzeln / Äste (0-6)','Kaya sayısı (0-8)':'Steine (0-8)',
+  'En (cm)':'Breite (cm)','Derinlik (cm)':'Tiefe (cm)','Yükseklik (cm)':'Höhe (cm)','Çap (cm)':'Durchmesser (cm)',
+  'Brüt hacim':'Bruttovolumen','Simülasyondaki canlılar ve bitkiler':'Arten & Pflanzen in der Simulation',
+  'Akvaryum':'Aquarium','Teraryum':'Terrarium','Vivaryum':'Vivarium','Paludaryum':'Paludarium','Jararyum':'Jararium','Formikaryum':'Formicarium',
   'yaşam alanı':'Habitate','kayıt':'Einträge','Bekleyen görevler':'Offene Aufgaben','Son yedek':'Letztes Backup'
  }
 };
