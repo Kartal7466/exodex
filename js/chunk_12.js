@@ -102,7 +102,28 @@ const _swipeTabs=[0,1,3,4]; // Yaşam Alanlarım ↔ Ansiklopedi ↔ Araçlar �
 let _navDir=0;
 if(!document.getElementById('exoAnimCss')){
  const st=document.createElement('style');st.id='exoAnimCss';
- st.textContent='@keyframes exoInL{from{opacity:.35;transform:translateX(36px)}to{opacity:1;transform:none}}@keyframes exoInR{from{opacity:.35;transform:translateX(-36px)}to{opacity:1;transform:none}}.exo-slide-l{animation:exoInL .22s cubic-bezier(.22,1,.36,1)}.exo-slide-r{animation:exoInR .22s cubic-bezier(.22,1,.36,1)}';
+ st.textContent=`
+@keyframes exoInL{from{opacity:.35;transform:translateX(34px)}to{opacity:1;transform:none}}
+@keyframes exoInR{from{opacity:.35;transform:translateX(-34px)}to{opacity:1;transform:none}}
+@keyframes exoPop{from{opacity:0;transform:scale(.94) translateY(10px)}to{opacity:1;transform:none}}
+@keyframes exoTabPop{0%{transform:scale(.82)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.exo-slide-l{animation:exoInL .22s cubic-bezier(.22,1,.36,1)}
+.exo-slide-r{animation:exoInR .22s cubic-bezier(.22,1,.36,1)}
+dialog[open]{animation:exoPop .22s cubic-bezier(.22,1,.36,1)}
+nav .active span{animation:exoTabPop .26s cubic-bezier(.22,1,.36,1)}
+.row,.tile,.chip,.primary,.secondary,.cover{transition:transform .14s cubic-bezier(.22,1,.36,1),filter .14s}
+.row:active,.tile:active,.chip:active,.primary:active,.secondary:active,.cover:active{transform:scale(.975)}
+:root[data-theme="dark"]{--bg:#0c1713;--fg:#e8f4ec;--acc:#34d399;--mut:#94b3a3;--card:#14251e;--pale:#1a362b;--nut:#2c1f17;--shadow:0 6px 16px rgba(0,0,0,0.45);background:#070f0c}
+:root[data-theme="dark"] input,:root[data-theme="dark"] select,:root[data-theme="dark"] textarea{background:#0f1d17;border-color:rgba(148,179,163,0.28);color:#e8f4ec}
+:root[data-theme="dark"] dialog .card{background:#182d24}
+:root[data-theme="dark"] hr{background:rgba(232,244,236,0.12)}
+:root[data-theme="dark"] nav{color:#e8f4ec}
+:root[data-theme="dark"] nav .active span{background:#34d399;color:#0c1713}
+:root[data-theme="blue"]{--bg:#e3edf3;--fg:#0f2c3f;--acc:#1a6585;--mut:#4b6778;--card:#f4f8fb;--pale:#cfe3ef;--nut:#234457;--shadow:0 5px 12px #0f2c3f22;background:#cbdce6}
+:root[data-theme="blue"] input,:root[data-theme="blue"] select,:root[data-theme="blue"] textarea{background:#eaf2f7;border-color:#23445735;color:#0f2c3f}
+:root[data-theme="blue"] dialog .card{background:#e7f0f6}
+:root[data-theme="blue"] hr{background:#0f2c3f1e}
+`;
  document.head.appendChild(st);
 }
 function _pushHist(){try{history.pushState({ex:1},'')}catch{}}
@@ -2074,7 +2095,14 @@ pages.issueCatalog=(catIdx=0)=>{
  setPage(issues[idx]||'Hastalık Rehberi',contextPicker()+note('Bu rehber bilgi ve ilk müdahale amaçlıdır; ağır veya belirsiz vakalarda egzotik veteriner desteği al.')+cards+action('logIssue:'+idx,'Bu kategoride gözlem kaydet','NotebookPen','secondary'),1);
 };
 const langNames={tr:'Türkçe',en:'English',de:'Deutsch'};
+const themeNames={light:'Krem & Doğa (Varsayılan)',dark:'Gece Ormanı (Karanlık)',blue:'Okyanus & Kum (Mavi)'};
+function applyTheme(){
+ const th=state.theme||'light';
+ if(th==='light')document.documentElement.removeAttribute('data-theme');
+ else document.documentElement.setAttribute('data-theme',th);
+}
 function applyLang(){
+ applyTheme();
  const l=state.lang||'tr';
  const navLabels={tr:['Alanlarım','Ansiklopedi','Ekle','Araçlar','Profil'],en:['Habitats','Encyclopedia','Add','Tools','Profile'],de:['Habitate','Enzyklopädie','Neu','Werkzeuge','Profil']}[l]||['Alanlarım','Ansiklopedi','Ekle','Araçlar','Profil'];
  document.querySelectorAll('nav.bottom button span, .tabbar button span').forEach((el,i)=>{if(navLabels[i])el.textContent=navLabels[i];});
@@ -2099,11 +2127,26 @@ function showAuthModal(){
    state.onboarded=true;applyLang();
   },'Profili kaydet ve başla');
 }
-pages.profile=()=>setPage('Profil',block(`<div class="hstack">${pic(state.avatar||'cube','round')}<span><b>${esc(state.profile||'Yerel profil')}</b>${state.username?`<div style="font-size:.82rem;color:var(--accent,#34d399)">@${esc(state.username)}</div>`:''}${desc((state.googleSync?'Google yedekleme bağlı · ':'')+state.spaces.length+' yaşam alanı · '+state.logs.length+' kayıt')}</span>${icon('editProfile','Pencil','Profili düzenle')}</div>`)+stack(row('authModal','Hesap & Google Yedekleme','User',state.googleSync?'Google depolama bağlı':'Yerel cihaz depolaması')+row('langPick','Dil / Language','Globe',langNames[state.lang||'tr']||'Türkçe')+row('favorites','Favorilerim','Star')+row('go:diary','Günlüklerim','NotebookPen')+row('customQuick','Hızlı işlemler','Settings')+row('toggleNudges','Nazik bakım uyarıları','Bell',state.nudgesOff?'Kapalı · Açmak için dokun':'Açık · Kapatmak için dokun'))+
+pages.profile=()=>setPage('Profil',block(`<div class="hstack">${pic(state.avatar||'cube','round')}<span><b>${esc(state.profile||'Yerel profil')}</b>${state.username?`<div style="font-size:.82rem;color:var(--acc,#34d399)">@${esc(state.username)}</div>`:''}${desc((state.googleSync?'Google yedekleme bağlı · ':'')+state.spaces.length+' yaşam alanı · '+state.logs.length+' kayıt')}</span>${icon('editProfile','Pencil','Profili düzenle')}</div>`)+stack(row('authModal','Hesap & Google Yedekleme','User',state.googleSync?'Google depolama bağlı':'Yerel cihaz depolaması')+row('themePick','Tema / Görünüm','Sparkles',themeNames[state.theme||'light'])+row('langPick','Dil / Language','Globe',langNames[state.lang||'tr']||'Türkçe')+row('favorites','Favorilerim','Star')+row('go:diary','Günlüklerim','NotebookPen')+row('customQuick','Hızlı işlemler','Settings')+row('toggleNudges','Nazik bakım uyarıları','Bell',state.nudgesOff?'Kapalı · Açmak için dokun':'Açık · Kapatmak için dokun'))+
  title('Verilerim')+stack(row('backup','Yedek indir','Download',state.lastBackup?'Son yedek · '+timeString(state.lastBackup):'Henüz yedek alınmadı')+row('restore','Yedekten yükle','Upload'))+desc('0.51.0 · Exodex. Verilerin güvenle saklanır. Görseller temsilidir.'),4,icon('settings','Menu','Ayarlar'),'',true);
 Object.assign(handlers,{
  authModal(){showAuthModal()},
  setLang(k){state.lang=k;persist();applyLang();toast('Dil: '+(langNames[k]||k));modal.close();render(true);},
+ setTheme(k){state.theme=k;persist();applyTheme();toast('Tema: '+(themeNames[k]||k));modal.close();render(true);},
+ themePick(){
+  const cur=state.theme||'light';
+  const opts=[
+   ['light','Krem & Doğa (Varsayılan)','Sıcak krem, orman yeşili ve toprak kahve',['#f1debc','#216347','#563b2d']],
+   ['dark','Gece Ormanı (Karanlık)','Göz yormayan koyu orman yeşili & zümrüt',['#0c1713','#34d399','#2c1f17']],
+   ['blue','Okyanus & Kum (Mavi)','Krem-kahve uyumunun deniz ve kum tonları',['#e3edf3','#1a6585','#234457']]
+  ];
+  dialog('Tema / Görünüm Seç',
+   `<div style="display:grid;gap:10px">`+opts.map(([k,t,d,sw])=>
+    `<button type="button" data-act="setTheme:${k}" class="card" style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;margin:0;border:2px solid ${cur===k?'var(--acc)':'transparent'};text-align:left">`+
+    `<div><b style="display:block">${t}</b><small style="margin-top:2px">${d}</small></div>`+
+    `<div style="display:flex;gap:4px;flex:none">${sw.map(c=>`<span style="width:16px;height:16px;border-radius:50%;background:${c};border:1px solid rgba(128,128,128,.35)"></span>`).join('')}</div></button>`
+   ).join('')+`</div>`,()=>modal.close(),'Kapat');
+ },
  googleAuth(){
   state.googleSync=true;
   state.onboarded=true;persist();
