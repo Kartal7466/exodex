@@ -97,13 +97,48 @@ function setPage(t,body,active=0,tools='',extra='',root=false){
  nav.innerHTML=['House','BookOpen','Plus','CalendarDays','User'].map((ic,i)=>button('root:'+i,`<span>${svg(ic)}</span>${['Yaşam<br>Alanlarım','Ansiklopedi','','Araçlar','Profil'][i]}`,i===2?'add':active===i?'active':'',['Yaşam Alanlarım','Ansiklopedi','Ekle','Araçlar','Profil'][i])).join('');
  document.title=t+' · Vivaryum';
 }
+const _rootOrder=['home','books','add','tools','profile'];
+const _swipeTabs=[0,1,3,4]; // Yaşam Alanlarım ↔ Ansiklopedi ↔ Araçlar ↔ Profil
+let _navDir=0;
+if(!document.getElementById('exoAnimCss')){
+ const st=document.createElement('style');st.id='exoAnimCss';
+ st.textContent='@keyframes exoInL{from{opacity:.35;transform:translateX(36px)}to{opacity:1;transform:none}}@keyframes exoInR{from{opacity:.35;transform:translateX(-36px)}to{opacity:1;transform:none}}.exo-slide-l{animation:exoInL .22s cubic-bezier(.22,1,.36,1)}.exo-slide-r{animation:exoInR .22s cubic-bezier(.22,1,.36,1)}';
+ document.head.appendChild(st);
+}
 function _pushHist(){try{history.pushState({ex:1},'')}catch{}}
-function go(name,...args){modal.close();stackNav.push({...scene,scroll:main.scrollTop});scene={name,args};_pushHist();render()}
-function root(i){modal.close(); stackNav=[];scene={name:['home','books','add','tools','profile'][+i],args:[]};if(+i!==0)_pushHist();render()}
-function back(){if(modal.open){modal.close();return true}if(!stackNav.length){if(scene.name==='home')return false;root(0);return true}scene=stackNav.pop();render();main.scrollTop=scene.scroll||0;return true}
+function go(name,...args){modal.close();stackNav.push({...scene,scroll:main.scrollTop});scene={name,args};_navDir=1;_pushHist();render()}
+function root(i){
+ const prevIdx=_rootOrder.indexOf(scene.name),nextIdx=+i;
+ modal.close();stackNav=[];scene={name:_rootOrder[nextIdx],args:[]};
+ _navDir=prevIdx>=0&&prevIdx!==nextIdx?(nextIdx>prevIdx?1:-1):0;
+ if(nextIdx!==0)_pushHist();render();
+}
+function back(){if(modal.open){modal.close();return true}if(!stackNav.length){if(scene.name==='home')return false;_navDir=-1;root(0);return true}scene=stackNav.pop();_navDir=-1;render();main.scrollTop=scene.scroll||0;return true}
 _pushHist();
 window.addEventListener('popstate',()=>{if(back())_pushHist();});
 window.vivaryumBack=back;
+// Parmağı sağa/sola kaydırarak ekranlar arası animasyonlu geçiş
+(function(){
+ let sx=0,sy=0,ok=false;
+ main.addEventListener('touchstart',e=>{
+  if(e.touches.length!==1||modal.open){ok=false;return;}
+  const t=e.touches[0],el=e.target;
+  if(t.clientX<22||el.closest('canvas,input,select,textarea,.chips')){ok=false;return;}
+  sx=t.clientX;sy=t.clientY;ok=true;
+ },{passive:true});
+ main.addEventListener('touchend',e=>{
+  if(!ok||!e.changedTouches.length)return;
+  ok=false;
+  const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+  if(Math.abs(dx)<64||Math.abs(dx)<Math.abs(dy)*1.45)return;
+  if(stackNav.length>0){if(dx>0)back();return;}
+  const curIdx=_rootOrder.indexOf(scene.name);
+  const pos=_swipeTabs.indexOf(curIdx);
+  if(pos<0)return;
+  if(dx<0&&pos<_swipeTabs.length-1)root(_swipeTabs[pos+1]);
+  else if(dx>0&&pos>0)root(_swipeTabs[pos-1]);
+ },{passive:true});
+})();
 const tabTitles=['Mevcut','Planlanan','Kültürler'];
 const quickTypes=['Gözlem','Ölçüm','Bakım','Hatırlatıcı','Canlı','Ekipman','Gider'];
 const phases=['Aktif','Dry Start','Kurulum','Karantina','Plan','Kışlama','Dinlenme'];
@@ -113,6 +148,13 @@ function render(keep=false){
  const scroll=main.scrollTop;
  pages[scene.name](...scene.args);
  main.scrollTop=keep?scroll:0;
+ if(!keep&&_navDir){
+  const cls=_navDir>0?'exo-slide-l':'exo-slide-r';
+  main.classList.remove('exo-slide-l','exo-slide-r');
+  void main.offsetWidth;
+  main.classList.add(cls);
+ }
+ _navDir=0;
 }
 function requireSpace(cb){if(state.spaces.length)cb();else spaceEditor(0)}
 function run(value){
