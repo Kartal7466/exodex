@@ -609,31 +609,29 @@ pages.calc=(tabIdx=0)=>{
 pages.sim=()=>{
  const t=current()||{width:27,depth:27,height:27,water:0,type:0,stock:[]};
  const simState=scene.simState||(scene.simState={
-  habType:t.type??0,water:t.water??0,w:number(t.width)||27,d:number(t.depth)||27,h:number(t.height)||27,
-  waterLvl:(t.water===3||[1,2,5].includes(t.type))?0:(t.type===3?0.35:0.85),
-  sub:(t.water===3||[1,2,5].includes(t.type))?'Torf / Toprak':'Aktif toprak',subH:4,
-  decor:'Kaya + Kök',autoSpin:false,
-  species:(t.stock||[]).filter(a=>a.id).map(a=>({id:a.id,qty:Math.max(1,+a.count||1)})),
+  habType:0,water:0,w:'',d:'',h:'',
+  waterLvl:0,sub:'Yok',subH:'',
+  decor:'Yok',autoSpin:false,
+  species:[],
   yaw:-0.58,pitch:0.36
  });
- if(!simState.species){simState.species=(simState.speciesIds||[]).map(id=>({id,qty:1}));}
+ if(!simState.species){simState.species=[];}
 
  // Yaşam alanı türüne göre ortam, taban, dekor ve su doluluğu kuralları
  const isLandHab=[1,2,5].includes(simState.habType);
  const isAquaHab=simState.habType===0;
- const isPaludHab=[3,4].includes(simState.habType);
  if(isLandHab){simState.water=3;simState.waterLvl=0;}
- else if(isAquaHab&&simState.water===3){simState.water=0;simState.waterLvl=0.85;}
+ else if(isAquaHab&&simState.water===3){simState.water=0;}
 
- const aquaSubs={'Aktif toprak':'#3b2b20','Silis kum':'#d8c7a3','Dere kumu':'#9b896f','Siyah bazalt':'#272a2e','Mercan kumu':'#ece4d4','Yok':null};
- const landSubs={'Torf / Toprak':'#4a3525','Hindistan cevizi torfu':'#5c3d24','Orman tabanı':'#3d3322','Çöl kumu':'#d9b37c','Alçı / Ytong':'#d5d8dc','Yok':null};
+ const aquaSubs={'Yok':null,'Aktif toprak':'#3b2b20','Silis kum':'#d8c7a3','Dere kumu':'#9b896f','Siyah bazalt':'#272a2e','Mercan kumu':'#ece4d4'};
+ const landSubs={'Yok':null,'Torf / Toprak':'#4a3525','Hindistan cevizi torfu':'#5c3d24','Orman tabanı':'#3d3322','Çöl kumu':'#d9b37c','Alçı / Ytong':'#d5d8dc'};
  const activeSubs=isLandHab?landSubs:(isAquaHab?aquaSubs:{...aquaSubs,...landSubs});
- if(!(simState.sub in activeSubs))simState.sub=Object.keys(activeSubs)[0];
+ if(!(simState.sub in activeSubs))simState.sub='Yok';
  const subColors={...aquaSubs,...landSubs};
 
  const waterOpts=isLandHab?[[3,'Karasal']]:isAquaHab?[[0,'Tatlı su'],[1,'Tuzlu su'],[2,'Acı su']]:[[0,'Tatlı su'],[2,'Acı su'],[3,'Karasal']];
- const decorOpts=isLandHab?['Kaya + Kök / Dal','Sadece Dal / Kabuk','Sadece Kaya / Mağara','Yok']:['Kaya + Kök','Sadece Kaya','Sadece Kök','Yok'];
- if(!decorOpts.includes(simState.decor))simState.decor=decorOpts[0];
+ const decorOpts=isLandHab?['Yok','Kaya + Kök / Dal','Sadece Dal / Kabuk','Sadece Kaya / Mağara']:['Yok','Kaya + Kök','Sadece Kaya','Sadece Kök'];
+ if(!decorOpts.includes(simState.decor))simState.decor='Yok';
 
  const getChosen=()=>simState.species.map(e=>({sp:item(e.id),qty:e.qty})).filter(x=>x.sp);
 
@@ -796,18 +794,21 @@ pages.sim=()=>{
   const habChanged=newHab!==simState.habType;
   simState.habType=newHab;
   if(habChanged){
-   if([1,2,5].includes(newHab)){simState.water=3;simState.waterLvl=0;simState.sub='Torf / Toprak';}
-   else if(newHab===0){simState.water=0;simState.waterLvl=0.85;simState.sub='Aktif toprak';}
-   else{simState.water=0;simState.waterLvl=0.35;simState.sub='Aktif toprak';}
+   if([1,2,5].includes(newHab)){simState.water=3;simState.waterLvl=0;simState.sub='Yok';}
+   else if(newHab===0){simState.water=0;simState.sub='Yok';}
+   else{simState.water=0;simState.sub='Yok';}
    return render(true);
   }
   simState.water=+v.water??simState.water;
-  simState.w=Math.max(10,number(v.width)||27);simState.d=Math.max(10,number(v.depth)||27);simState.h=Math.max(10,number(v.height)||27);
-  simState.sub=v.sub||simState.sub;simState.subH=Math.max(0,number(v.subH)||0);
-  simState.decor=v.decor||simState.decor;
-  if(!isLandHab&&v.waterPct!==undefined)simState.waterLvl=simState.water===3?0:Math.max(0,Math.min(1,(number(v.waterPct)??85)/100));
+  simState.w=v.width===''?'':Math.max(0,number(v.width)||0);
+  simState.d=v.depth===''?'':Math.max(0,number(v.depth)||0);
+  simState.h=v.height===''?'':Math.max(0,number(v.height)||0);
+  simState.sub=v.sub||'Yok';
+  simState.subH=v.subH===''?'':Math.max(0,number(v.subH)||0);
+  simState.decor=v.decor||'Yok';
+  if(!isLandHab&&v.waterPct!==undefined)simState.waterLvl=simState.water===3?0:Math.max(0,Math.min(1,(number(v.waterPct)||0)/100));
   const gross=liters(simState.w,simState.d,simState.h);
-  $('#answer').innerHTML=gross?facts([['Brüt hacim',decimalTR(gross)+' L'],['Taban malzemesi',decimalTR(liters(simState.w,simState.d,simState.subH)*1.5)+' kg']]):'';
+  $('#answer').innerHTML=gross?facts([['Brüt hacim',decimalTR(gross)+' L'],['Taban malzemesi',decimalTR(liters(simState.w,simState.d,simState.subH||0)*1.5)+' kg']]):'';
   renderSpeciesSection();
  }
  $('#sim').oninput=update;update();
@@ -818,7 +819,7 @@ pages.sim=()=>{
  const ctx=cvs&&cvs.getContext?cvs.getContext('2d'):null;
  if(ctx){
   let drag=false,lx=0,ly=0,frame=0;
-  let curSub=simState.subH,curWtr=simState.waterLvl;
+  let curSub=number(simState.subH)||0,curWtr=simState.waterLvl||0;
   const bubbles=Array.from({length:10},(_,i)=>({x:(Math.sin(i*7.3)*0.38),z:(Math.cos(i*4.1)*0.38),y:Math.random(),r:1.2+(i%3)*0.5,spd:0.002+(i%3)*0.0008}));
   const aquaLight=ctx.createRadialGradient(160,24,10,240,120,230);
   aquaLight.addColorStop(0,'rgba(140,235,255,0.22)');aquaLight.addColorStop(1,'rgba(0,0,0,0)');
@@ -846,15 +847,24 @@ pages.sim=()=>{
    if(!document.querySelector('#sim3d')){window._simRaf=0;return;}
    frame++;
    if(simState.autoSpin)simState.yaw+=0.003;
-   curSub+=(simState.subH-curSub)*0.10;
-   curWtr+=(simState.waterLvl-curWtr)*0.08;
+   const targetSub=number(simState.subH)||0;
+   curSub+=(targetSub-curSub)*0.10;
+   curWtr+=((simState.waterLvl||0)-curWtr)*0.08;
    ctx.clearRect(0,0,480,300);
 
    const isLandNow=simState.water===3||[1,2,5].includes(simState.habType);
    ctx.fillStyle=isLandNow?landLight:aquaLight;ctx.fillRect(0,0,480,300);
 
-   const mx=Math.max(simState.w,simState.d,simState.h,1);
-   const W=simState.w/mx*1.65,D=simState.d/mx*1.65,H=simState.h/mx*1.65;
+   const sw=number(simState.w)||0,sd=number(simState.d)||0,shv=number(simState.h)||0;
+   if(sw<=0||sd<=0||shv<=0){
+    ctx.fillStyle='rgba(220,248,238,0.75)';ctx.font='600 14px system-ui,sans-serif';ctx.textAlign='center';
+    ctx.fillText('En, Derinlik ve Yükseklik (cm) girerek',240,142);
+    ctx.fillText('3B yaşam alanını oluştur.',240,164);
+    window._simRaf=requestAnimationFrame(draw);return;
+   }
+
+   const mx=Math.max(sw,sd,shv,1);
+   const W=sw/mx*1.65,D=sd/mx*1.65,H=shv/mx*1.65;
    const hw=W/2,hd=D/2,hh=H/2;
    const box=(y0,y1)=>[[-hw,y0,-hd],[hw,y0,-hd],[hw,y0,hd],[-hw,y0,hd],[-hw,y1,-hd],[hw,y1,-hd],[hw,y1,hd],[-hw,y1,hd]].map(p=>proj(...p));
 
