@@ -265,18 +265,54 @@ pages.discover=()=>setPage('Keşfet',note('Bu cihazda paylaşmaya ayırdığın 
 pages.detail=()=>{
  const t=current(),logs=ordered(),measures=logs.filter(x=>x.metric);
  let html=tankPic(t,'hero')+desc(dimensions(t)+' · '+t.phase);
+ const phaseSteps=(t)=>{
+  const isLand=t.water===3||[1,2,5].includes(t.type);
+  if(t.phase==='Plan')return ['Boyut, konum ve elektrik/ışık yerini belirle','Ekipman ve taban malzemelerini listele','Canlı ve bitki uyumluluğunu kontrol et (Simülasyon)','Malzeme alışverişini tamamla'];
+  if(t.phase==='Kurulum'||t.phase==='Dry Start'){
+   if(t.type===5)return ['Test tüpü / nem haznesini hazırla','Outworld bariyerini sür','Kraliçe / koloniyi karanlık ve titreşimsiz yere al'];
+   if(isLand)return ['Drenaj + ayırıcı tül + substrat katmanını kur','Kök, kaya ve bitkileri yerleştir','Isıtıcı / UVB ve zamanlayıcıyı test et','Temizlik ekibini (Springtail / İzopod) ekle','Sıcaklık ve nemi 48 saat doğrula'];
+   return ['Taban + hardscape (kaya/kök) yerleşimini yap','Kloru giderilmiş suyu yavaşça doldur','Filtre, ısıtıcı ve aydınlatmayı çalıştır','Azot döngüsünü tamamla (Amonyak=0, Nitrit=0)','İlk canlıları damlatma ile alıştırarak ekle'];
+  }
+  return routines[t.type]||['Haftalık bakım ve gözlem','Su / nem ölçümü','Ekipman kontrolü'];
+ };
  if(view===0){
  const keys=[...new Set(measures.map(x=>x.metric))].slice(0,3);
  html+=`<div class="chips">${volume(t)?`<span class="pill">${decimalTR(volume(t))} L brüt</span>`:''}${t.net!==''&&t.net!=null?`<span class="pill">${esc(t.net)} L net</span>`:''}${[t.tech,t.style,t.biome,t.region].filter(Boolean).map(x=>`<span class="pill">${esc(x)}</span>`).join('')}</div>`;
  const dueHere=state.tasks.filter(x=>!x.done&&x.space===t.id&&x.date<=now());
  if(dueHere.length)html+=row('go:calendar','Bu alanda bekleyen görev · '+dueHere.length,'Bell',dueHere[0].title);
  if(t.phase==='Dry Start')html+=row('go:guide:dry','Dry Start · Dikim planı','Leaf','Henüz su eklenmedi');
+ // Otomatik Aşama Kontrol Listesi (Plan -> Kurulum -> Aktif)
+ const pKey='phase_'+(t.phase||'Aktif'),steps=phaseSteps(t),doneArr=state.checks[t.id]?.[pKey]||[];
+ const allDone=steps.length>0&&doneArr.length>=steps.length;
+ const nextPhase=t.phase==='Plan'?'Kurulum':(t.phase==='Kurulum'||t.phase==='Dry Start')?'Aktif':null;
+ html+=`<details class="card" style="padding:10px 12px;margin:10px 0" ${t.phase!=='Aktif'?'open':''}><summary style="font-weight:700;cursor:pointer">📋 ${esc(t.phase)} Kontrol Listesi · ${doneArr.length}/${steps.length}</summary>`+
+  `<progress max="${steps.length}" value="${doneArr.length}" style="width:100%;margin:8px 0 6px"></progress>`+
+  steps.map((s,i)=>`<label style="display:flex;align-items:center;gap:8px;padding:4px 0;font-size:.88rem;cursor:pointer"><input type="checkbox" class="pchk" data-i="${i}" ${doneArr.includes(i)?'checked':''}><span>${esc(s)}</span></label>`).join('')+
+  (allDone&&nextPhase?`<div style="margin-top:8px">${action('advancePhase:'+nextPhase,nextPhase+' aşamasına geç →','ChevronRight')}</div>`:'')+
+  (t.phase==='Aktif'&&doneArr.length?`<div style="margin-top:8px">${action('resetPhaseChk','Haftalık listeyi sıfırla','RotateCcw','secondary')}</div>`:'')+
+  `</details>`;
  if(t.notes)html+=block(`<p class="clip">${esc(t.notes)}</p>`);
  html+=duo(title('Son ölçümler'),action('record:Ölçüm','Ölçüm ekle','Plus','compact'))+(keys.length?stack(keys.map(k=>row('go:stats:'+k,fmtLog(measures.find(x=>x.metric===k)),'ChartLine')).join('')):note('Henüz ölçüm yok. Bilmediğin değerleri boş bırakabilirsin.'))+
  stack(row('go:stock','Canlılar ve bitkiler','Fish',t.stock.length+' kayıt')+row('go:tracks','Takipler','NotebookPen','Bireysel sağlık, karantina ve üreme')+row('go:calc','Hesaplayıcılar','Calculator')+row('go:equipment','Ekipman ve malzemeler','Settings')+row('go:stats','İstatistikler','ChartLine')+row('go:sim','3D Akvaryum simülasyonu','Waves')+row('go:problems','Sağlık ve sorunlar','TriangleAlert'));
  }else if(view===1)html+=action('record:Gözlem','Gün ekle','Plus')+dayList(logs.filter(x=>!['Bakım','Ölçüm','Gider'].includes(x.kind)));
  else html+=title('Bakım kaydı')+duo(action('record:Bakım','İşlem ekle','Plus'),action('task','Planla','CalendarPlus','secondary'))+`<div class="chips">${routines[t.type].map(k=>button('routine:'+k,esc(k))).join('')}</div>`+row('go:care','Beslenme ve gübreleme','Leaf','Uygulamalar ve sonraki hatırlatmalar')+row('record:Ölçüm','Ölçüm ekle','Thermometer')+row('multi','Toplu ölçüm','ChartLine','Bildiğin değerleri tek seferde kaydet')+row('go:calendar','Bakım takvimi','CalendarDays')+dayList(logs.filter(x=>['Bakım','Ölçüm','Gider'].includes(x.kind)));
  setPage(t.name,html,0,icon('menu','Ellipsis','Alan menüsü'),tabs(['Genel','Günlük','Bakım'],view,'detailTab'));
+ main.querySelectorAll('.pchk').forEach(box=>box.onchange=()=>{
+  const pKey='phase_'+(t.phase||'Aktif'),idx=+box.dataset.i;
+  state.checks[t.id]??={};
+  const cur=state.checks[t.id][pKey]||[];
+  state.checks[t.id][pKey]=box.checked?[...new Set([...cur,idx])]:cur.filter(v=>v!==idx);
+  persist();render(true);
+ });
+ handlers.advancePhase=np=>{
+  t.phase=np;if(np==='Aktif')t.tab=0;
+  persist();toast(t.name+' → '+np+' aşamasına geçti!');render(true);
+ };
+ handlers.resetPhaseChk=()=>{
+  const pKey='phase_'+(t.phase||'Aktif');
+  if(state.checks[t.id])state.checks[t.id][pKey]=[];
+  persist();toast('Haftalık kontrol listesi sıfırlandı.');render(true);
+ };
 };
 function record(kind='Gözlem',prefill='',old=null){
  const t=current(),m=kind==='Ölçüm',cost=kind==='Gider';
