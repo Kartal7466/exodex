@@ -97,7 +97,7 @@ function setPage(t,body,active=0,tools='',extra='',root=false){
  head.innerHTML=`<header>${root?'':icon('back','ArrowLeft',typeof trUI==='function'?trUI('Geri'):'Geri')}<h1>${esc(tt)}</h1>${tools}</header>`+extra;
  main.innerHTML=(!db?note('Kalıcı depolama kapalı. Sayfayı kapatmadan önce Profil’den yedek al.',true):'')+body;
  nav.innerHTML=['House','BookOpen','Plus','CalendarDays','User'].map((ic,i)=>button('root:'+i,`<span>${svg(ic)}</span>${navL[i]}`,i===2?'add':active===i?'active':'',navL[i].replace(/<br>/g,' '))).join('');
- if(typeof translateDOM==='function')translateDOM(main);
+ if(typeof translateDOM==='function'){translateDOM(head);translateDOM(main);}
  document.title=tt+' · Exodex';
 }
 const _rootOrder=['home','books','add','tools','profile'];
@@ -2115,10 +2115,20 @@ const _i18n={
   'Tatil Modu':'Vacation Mode','İstatistikler':'Statistics','Hastalıklar ve sorunlar':'Diseases & Issues',
   'Kurulum ve alan bakımı':'Setup & Habitat Care','Doğal malzemeler ve botanikler':'Natural Materials & Botanicals',
   'Tatlı su':'Freshwater','Tuzlu su':'Saltwater','Acı su':'Brackish','Karasal':'Terrestrial',
+  'Tatlı su balıkları':'Freshwater Fish','Tuzlu su balıkları':'Saltwater Fish','Acı su balıkları':'Brackish Fish',
+  'Karasal omurgalılar':'Reptiles & Amphibians','Su bitkileri':'Aquatic Plants','Karasal bitkiler':'Terrestrial Plants',
   'Balıklar':'Fish','Bitkiler':'Plants','Omurgasızlar':'Invertebrates','Amfibiler':'Amphibians','Sürüngenler':'Reptiles','Karıncalar':'Ants','Mantarlar':'Fungi','Algler':'Algae','Mikro yaşam':'Micro-life',
   'Canlı veya bitki ekle':'Add species or plant','Listeyi temizle':'Clear list','Plan olarak kaydet':'Save as plan',
   'Sol Üst 3D':'Top-Left 3D','Önden':'Front','Üstten':'Top','− Uzaklaştır':'− Zoom Out','+ Yakınlaştır':'+ Zoom In','Döndür':'Spin','Durdur':'Stop',
-  'Kapat':'Close','Kaydet':'Save','Sil':'Delete','Yerel profil':'Local profile'
+  'Kapat':'Close','Kaydet':'Save','Sil':'Delete','Yerel profil':'Local profile',
+  'Yerel cihaz depolaması':'Local device storage','Google depolama bağlı':'Google storage connected',
+  'Açık · Kapatmak için dokun':'On · Tap to disable','Kapalı · Açmak için dokun':'Off · Tap to enable',
+  'Henüz yedek alınmadı':'No backup yet','Buraya henüz kayıt eklemedin.':'No entries added here yet.',
+  'Krem & Doğa (Varsayılan)':'Cream & Nature (Default)','Gece Ormanı (Karanlık)':'Night Forest (Dark)',
+  'Saf Karanlık (AMOLED Siyah)':'Pure Dark (AMOLED Black)','Okyanus & Kum (Mavi)':'Ocean & Sand (Blue)',
+  'Verilerin güvenle saklanır. Görseller temsilidir.':'Your data is stored safely. Images are illustrative.',
+  'Sürükleyerek döndür · İki parmakla veya +/− ile yakınlaştır.':'Drag to rotate · Pinch or use +/− to zoom.',
+  'yaşam alanı':'habitats','kayıt':'logs','Bekleyen görevler':'Pending tasks','Son yedek':'Last backup'
  },
  de:{
   'Yaşam Alanlarım':'Meine Habitate','Ansiklopedi':'Enzyklopädie','Araçlar':'Werkzeuge','Profil':'Profil','Geri':'Zurück','Ekle':'Neu',
@@ -2130,10 +2140,20 @@ const _i18n={
   'Tatil Modu':'Urlaubsmodus','İstatistikler':'Statistiken','Hastalıklar ve sorunlar':'Krankheiten & Probleme',
   'Kurulum ve alan bakımı':'Einrichtung & Pflege','Doğal malzemeler ve botanikler':'Naturmaterialien & Botanik',
   'Tatlı su':'Süßwasser','Tuzlu su':'Meerwasser','Acı su':'Brackwasser','Karasal':'Terrestrisch',
+  'Tatlı su balıkları':'Süßwasserfische','Tuzlu su balıkları':'Meerwasserfische','Acı su balıkları':'Brackwasserfische',
+  'Karasal omurgalılar':'Reptilien & Amphibien','Su bitkileri':'Wasserpflanzen','Karasal bitkiler':'Landpflanzen',
   'Balıklar':'Fische','Bitkiler':'Pflanzen','Omurgasızlar':'Wirbellose','Amfibiler':'Amphibien','Sürüngenler':'Reptilien','Karıncalar':'Ameisen','Mantarlar':'Pilze','Algler':'Algen','Mikro yaşam':'Mikroleben',
   'Canlı veya bitki ekle':'Art oder Pflanze hinzufügen','Listeyi temizle':'Liste leeren','Plan olarak kaydet':'Als Plan speichern',
   'Sol Üst 3D':'3D Oben-Links','Önden':'Vorne','Üstten':'Oben','− Uzaklaştır':'− Heraus','+ Yakınlaştır':'+ Hinein','Döndür':'Drehen','Durdur':'Stopp',
-  'Kapat':'Schließen','Kaydet':'Speichern','Sil':'Löschen','Yerel profil':'Lokales Profil'
+  'Kapat':'Schließen','Kaydet':'Speichern','Sil':'Löschen','Yerel profil':'Lokales Profil',
+  'Yerel cihaz depolaması':'Lokaler Gerätespeicher','Google depolama bağlı':'Google-Speicher verbunden',
+  'Açık · Kapatmak için dokun':'An · Zum Ausschalten tippen','Kapalı · Açmak için dokun':'Aus · Zum Einschalten tippen',
+  'Henüz yedek alınmadı':'Noch kein Backup','Buraya henüz kayıt eklemedin.':'Hier wurden noch keine Einträge hinzugefügt.',
+  'Krem & Doğa (Varsayılan)':'Creme & Natur (Standard)','Gece Ormanı (Karanlık)':'Nachtwald (Dunkel)',
+  'Saf Karanlık (AMOLED Siyah)':'Reines Schwarz (AMOLED)','Okyanus & Kum (Mavi)':'Ozean & Sand (Blau)',
+  'Verilerin güvenle saklanır. Görseller temsilidir.':'Deine Daten werden sicher gespeichert. Bilder sind symbolisch.',
+  'Sürükleyerek döndür · İki parmakla veya +/− ile yakınlaştır.':'Ziehen zum Drehen · Zoomen mit zwei Fingern oder +/−.',
+  'yaşam alanı':'Habitate','kayıt':'Einträge','Bekleyen görevler':'Offene Aufgaben','Son yedek':'Letztes Backup'
  }
 };
 function trUI(s){
@@ -2148,10 +2168,17 @@ function getNavLabels(){
 function translateDOM(rootEl){
  const l=state?.lang||'tr';if(l==='tr'||!rootEl)return;
  const dict=_i18n[l];if(!dict)return;
+ const keys=Object.keys(dict).sort((a,b)=>b.length-a.length);
  const w=document.createTreeWalker(rootEl,NodeFilter.SHOW_TEXT);
  let n;while((n=w.nextNode())){
-  const t=n.nodeValue.trim();
-  if(t&&dict[t])n.nodeValue=n.nodeValue.replace(t,dict[t]);
+  let v=n.nodeValue;if(!v||!v.trim())continue;
+  const trimmed=v.trim();
+  if(dict[trimmed]){n.nodeValue=v.replace(trimmed,dict[trimmed]);continue;}
+  let changed=false;
+  for(const k of keys){
+   if(k.length>=5&&v.includes(k)){v=v.split(k).join(dict[k]);changed=true;}
+  }
+  if(changed)n.nodeValue=v;
  }
 }
 const themeNames={light:'Krem & Doğa (Varsayılan)',dark:'Gece Ormanı (Karanlık)',oled:'Saf Karanlık (AMOLED Siyah)',blue:'Okyanus & Kum (Mavi)'};
