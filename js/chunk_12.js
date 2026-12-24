@@ -410,7 +410,8 @@ const favTool=()=>icon('favorites','Bookmark','Favorilerim');
 pages.books=()=>setPage('Ansiklopedi',button('all',svg('Search')+'Tür, grup veya bilimsel ad ara','row')+`<div class="gap"></div>`+
  tile('go:live','beta','Canlı ansiklopedisi · '+species.filter(x=>x.type==='Kayıt'&&!x.hiddenDup).length+' tür','BookOpen')+
  tile('go:problems','clown','Hastalık ve sorun rehberleri','Search')+
- tile('go:habitatGuides','hab0','Kurulum ve alan bakımı','Waves'),1,favTool(),'',true);
+ tile('go:habitatGuides','hab0','Kurulum ve alan bakımı','Waves')+
+ tile('go:materials','wood','Doğal malzemeler ve botanikler','Trees'),1,favTool(),'',true);
 pages.browseBooks=()=>setPage('Dizin ve filtreler',row('go:reader','Tüm kartlar','BookOpen')+
  row('go:reader::bio','Yaşam döngüsü','Search')+row('go:findings','Gördüğünü tarif et','Eye')+
  title('Su canlıları')+row('go:reader:fish1','Acı su ve geçiş balıkları','Droplets','Yaşam evresi, tuzluluk ve grup önerileri')+row('go:reader:fish2','Tuzlu su balıkları','Fish','Yayılış, resif ve komşu seçimi')+row('go:reader:fish2:reefrisk','Resif ve hacim rehberi','Waves','Deniz balıkları · mercan ve omurgasız riski')+row('go:reef','Resif ansiklopedisi','Waves','Mercanlar, polipler ve diğer deniz canlıları')+row('go:fresh','Tatlı su balıkları','Fish','Köken, üreme, su değerleri ve tank boyu')+row('go:shells','Tatlı su omurgasızları','Shrimp','Karidesler, salyangozlar, kerevitler ve yengeçler')+title('Tüm yaşam alanları')+row('go:reader:plants','Bitki dizini','Leaf','Yerleşim, ışık ve gelişim')+row('go:reader:verte','Sürüngenler ve amfibiler','BookOpen')+row('go:reader:ants','Karıncalar','Bug')+row('directory','Bakım kartları','BookOpen',directoryCount.toLocaleString('tr-TR')+' kart · Tür aralıkları ve grup rehberleri')+row('go:recent','Bitki filtreleri ve seçkiler','Leaf','48 bitki · 14 balık · 2 kabuklu')+row('go:examples','Hobide bakılan canlılar','Leaf','Hayvanlar, bitkiler ve kültürler')+row('go:observations','Gözlem rehberi','Eye','Algler, mantarlar ve diğer bulgular')+row('fishes','Balık profilleri','Fish',species.filter(x=>x.section.startsWith('fish')).length+' kayıt · Tatlı, acı ve tuzlu su')+row('go:varieties','Varyete rehberi','Eye','Kuyruk biçimleri, renkler ve desenler'),1,favTool());
@@ -1392,7 +1393,92 @@ const articlesBooklet={
   ['Nitrat (NO₃)','Azot döngüsünün son ürünüdür. Bitkiler tarafından tüketilir; çoğu tatlı su tankında 5–25 ppm arası güvenlidir. 40+ ppm üzerine çıkarsa su değişimi gerekir.'],
   ['pH (Asitlik / Bazlık)','7.0 nötrdür; altı asidik (Amazon/karides), üstü baziktir (Malawi/Tanganyika/deniz). Değerin kendisinden çok SABİT kalması önemlidir; ani pH dalgalanması canlıları şoka sokar.'],
   ['GH ve KH (Sertlik)','GH suda çözünmüş kalsiyum/magnezyum miktarıdır (özellikle karideslerin kabuk değişimi için kritiktir). KH ise pH’ın ani düşmesini engelleyen karbonat tamponudur.']
+ ]},
+ foraging:{title:'Doğadan Malzeme Toplama & Test Etme Rehberi',sub:'Taş · Dal · Yaprak · Kozalak toplama ve sterilizasyon',img:'wood',sections:[
+  ['1. Nereden Toplanır, Nereden ASLA Toplanmaz?','Şehir içi yol kenarları (egzoz/ağır metal), tarım arazisi yakınları (pestisit/ilaç) ve sanayi derelerinden ASLA malzeme toplama. Orman içleri, yüksek yaylalar ve temiz dağ dereleri en güvenli kaynaklardır.'],
+  ['2. Taş Testi (Kireç ve Metal Kontrolü)','Taşı iyice fırçalayıp kurut, üzerine birkaç damla beyaz sirke veya seyreltilmiş tuz ruhu damlat. Köpürme/cızırdama varsa kireç (karbonat) içerir ve suyun pH/GH değerini yükseltir. Pas rengi veya parlak metalik damarlı taşları akvaryuma koyma (ağır metal salabilir).'],
+  ['3. Odun ve Dal Seçimi','Sadece ölü, tamamen kurumuş ve kabuğu soyulmuş SERT ağaç dalları (meşe, kayın, gürgen, asma, meyve ağaçları) kullan. Çam, sedir, servi, ladin gibi iğne yapraklı ve reçineli ağaçlar suda/teraryumda toksik yağ salar — ASLA kullanma!'],
+  ['4. Yaprak ve Kozalak Toplama','Ağaçtan yeşil yaprak koparma (içinde şeker ve özsu vardır, suyu bozar). Sonbaharda kendiliğinden kuruyup yere düşmüş, küfsüz kahverengi yaprakları (meşe, kayın, ceviz, çınar) ve açık kahverengi kuru kozalakları (kızılağaç, demir ağacı) topla.'],
+  ['5. Güvenli Sterilizasyon (Patlama Uyarısı!)','Yaprak/kozalakları 1–2 dk sıcak suda bekletmek yeterlidir. Odunları 30–60 dk kaynatabilir veya 100 °C fırında 45 dk kurutabilirsin. DİKKAT: Taşları ASLA fırınlama ve uzun süre kaynatma — taşın içindeki mikro hava/su cepleri genleşip bomba gibi patlayabilir! Taşları sadece sıcak su + fırça ile temizle.']
  ]}
+};
+const naturalMaterials=[
+ {cat:'botanik',name:'Catappa Yaprağı (Hint Bademi)',badge:'🟢 Çok Güvenli',
+  use:'Doğal tanen ve hümik asit salar; suyu hafif kehribar (blackwater) rengine boyar. Balık ve karideslerde stresi azaltır, doğal antibakteriyel/antifungal koruma sağlar. Karidesler üzerinde oluşan biyofilmi bayılarak yer.',
+  water:'pH’ı hafifçe düşürür (asidik/yumuşak su severler için ideal), suyu yumuşatır.',
+  risk:'Çok küçük tankta aşırı fazla koymak (ör. 10 L’ye 3 büyük yaprak) pH’ı fazla düşürebilir ve çürürken organik yükü artırır.',
+  prep:'1–2 dk sıcak suda durulayıp tanka ekle; 1–2 günde batar. 50 L için 1 büyük yaprak idealdir.'},
+ {cat:'botanik',name:'Kızılağaç Kozalağı (Alder Cones)',badge:'🟢 Çok Güvenli',
+  use:'Catappa yaprağına göre çok daha yoğun tanen içerir. Karides, Beta, Rasbora ve Apistogramma tanklarında doğal su düzenleyici ve mantar önleyici olarak kullanılır.',
+  water:'Suyu hızlıca çay rengine boyar ve düşük KH’lı sularda pH’ı belirgin düşürür.',
+  risk:'Aşırı dozda (özellikle KH’ı 0–1 olan RO sularda) ani pH düşüşü yapabilir.',
+  prep:'Önce sıcak suda kısa durula; 15–20 L için 1–2 adetle başlayıp su rengini gözle.'},
+ {cat:'botanik',name:'Demir Ağacı Kozalağı (Casuarina)',badge:'🟢 Güvenli',
+  use:'Sert ve odunsu yapısı sayesinde suda çok uzun süre (aylarca) dağılmadan kalır. Karides ve yavru balıklar için doğal saklanma ve biyofilm yüzeyi oluşturur; teraryumlarda da dekoratif olarak harikadır.',
+  water:'Hafif–orta düzeyde tanen salar, pH’a etkisi kızılağaçtan daha yumuşaktır.',
+  risk:'Doğadan toplandıysa böcek/toprak kalıntısı olabilir; iyice temizlenmelidir.',
+  prep:'5–10 dk kaynar suda bekletip soğuduktan sonra tanka veya teraryuma ekle.'},
+ {cat:'botanik',name:'Kızılçam / Çam Kozalağı',badge:'🔴 Akvaryumda Riskli',
+  use:'Kuru teraryumlarda (sadece tamamen reçinesiz, çok eski ve fırınlanmışsa) dekor olarak denenebilir ama akvaryum için önerilmez.',
+  water:'Suya reçine, terebentin ve uçucu yağlar salabilir.',
+  risk:'Balık solungaçları ve karidesler için TOKSİKTİR! Sürüngen/amfibi teraryumlarında da çam/sedir reçinesi solunum yolu tahrişi yapar.',
+  prep:'Akvaryum ve nemli vivaryumlarda bunun yerine Kızılağaç veya Demir Ağacı kozalağı kullan.'},
+ {cat:'botanik',name:'Meşe ve Kayın Yaprağı (Kuru)',badge:'🟢 Güvenli',
+  use:'Catappa yaprağına en iyi yerli alternatiftir. Akvaryumda karides/blackwater biyotoplarında, biyoaktif teraryumlarda ise İzopod ve Springtail’lerin ana besin kaynağı (yaprak döküntüsü) olarak kullanılır.',
+  water:'Orta düzeyde tanen salar, suyu hafif yumuşatır.',
+  risk:'Yeşil koparılmış yapraklar suda çürüyüp amonyak patlaması yapar; sadece sonbaharda kendiliğinden düşmüş kuru kahverengi yaprakları kullan.',
+  prep:'Yıka, 2 dk kaynar suda haşla ve kullan.'},
+ {cat:'tas',name:'Dragon Stone (Ohko Taşı)',badge:'🟢 Nötr · Kireçsiz',
+  use:'Delikli, killi ve ejderha pulu dokusuyla aquascaping’in en popüler kayasıdır. Deliklerine Anubias, Bucephalandra ve moss sıkıştırmak çok kolaydır.',
+  water:'Tamamen NÖTRDÜR — pH, GH ve KH değerlerini değiştirmez (karides ve yumuşak su için %100 güvenli).',
+  risk:'Deliklerinin içinde çok fazla kuru kil/çamur vardır; iyi yıkanmazsa tankı günlerce çamur gibi bulandırır.',
+  prep:'Taşın deliklerini çöp şiş/fırça ve tazyikli suyla iyice temizle.'},
+ {cat:'tas',name:'Lav Kayası (Volkanik Kaya)',badge:'🟢 Nötr · Biyolojik',
+  use:'Aşırı gözenekli yapısı sayesinde devasa bir faydalı bakteri yuvası görevi görür. Hem akvaryumda hem teraryum drenaj katmanında mükemmeldir.',
+  water:'Tamamen NÖTRDÜR; su değerlerini etkilemez.',
+  risk:'Kenarları keskin ve pürüzlü olabilir; uzun yüzgeçli Beta veya yumuşak karınlı dip balıklarının yüzgeçlerini çizebilir.',
+  prep:'Tozunu akıtmak için iyice yıka; sivri uçları törpüleyebilirsin.'},
+ {cat:'tas',name:'Seiryu Taşı',badge:'🟡 Hafif Kireçli',
+  use:'Gri-mavi rengi ve beyaz kuvars damarlarıyla Iwagumi ve Nature Aquarium tasarımlarının vazgeçilmezidir.',
+  water:'İçindeki beyaz damarlar hafif kalsiyum karbonat salar — zamanla GH, KH ve pH’ı bir miktar yükseltir.',
+  risk:'Çok yumuşak/asidik su isteyen Caridina karideslerinde su değerlerini bozabilir (Neocaridina ve çoğu bitkili balık tankında düzenli su değişimiyle sorun çıkarmaz).',
+  prep:'Fırçalayıp yıka; haftalık su değişimiyle sertlik birikimini dengede tut.'},
+ {cat:'tas',name:'Nehir / Dere Taşı (Yuvarlak)',badge:'🟢 Genelde Nötr',
+  use:'Pürüzsüz, yuvarlak hatlı olduğu için çöpçü (Corydoras), vatoz ve Beta gibi hassas canlılar için en güvenli taş tipidir.',
+  water:'Çoğu granit/kuvars bazlıdır ve nötrdür; ancak toplandığı bölgeye göre kireçli olanlar çıkabilir.',
+  risk:'Test edilmeden konulursa kireçli veya metalik damarlı çıkabilir.',
+  prep:'Mutlaka sirke testi yap (köpürmüyorsa güvenli), sıcak suyla fırçala (kaynatma!).'},
+ {cat:'odun',name:'Mangrow & Yati (Spiderwood) Kökü',badge:'🟢 Çok Güvenli',
+  use:'Doğal akvaryum ve teraryumların temel iskeletidir. Vatozlar (Ancistrus/Otocinclus) sindirimleri için odun lifi kemirmeye ihtiyaç duyar.',
+  water:'Hafif–orta tanen salar, pH’ı nazikçe yumuşatır. İlk 2–3 haftada zararsız beyaz biyofilm oluşabilir.',
+  risk:'Yati kökü ilk başta yüzer (batması 1–2 hafta sürebilir); altına taş bağlamak gerekebilir.',
+  prep:'İyice fırçala, 1–2 hafta ayrı kovada su içinde beklet veya 30–60 dk kaynat.'},
+ {cat:'odun',name:'Cholla Wood (Kaktüs İskeleti)',badge:'🟢 Karides Favorisi',
+  use:'İçi boş ve delikli yapısıyla yavru karidesler için kusursuz saklanma ve biyofilm kaynağıdır.',
+  water:'Hafif tanen salar; yumuşak yapısı nedeniyle 1–2 yılda yavaşça çözünür.',
+  risk:'İçi dar delikli olduğu için meraklı küçük balıklar (ör. Beta) sıkışabilir — karides tanklarında kullanmak en güvenlisidir.',
+  prep:'5–10 dk kaynatınca hemen batar.'},
+ {cat:'odun',name:'Mantar Ağacı Kabuğu (Cork Bark)',badge:'🟢 Teraryum Favorisi',
+  use:'Tepeli Geko, tarantula, izopod ve nemli vivaryumlar için 1 numaralı doğal kabuktur. Nemli ortamda bile kolay kolay küflenmez ve çürümez.',
+  water:'Karasal/teraryum kullanımı içindir (suda sürekli yüzer).',
+  risk:'Doğal yarıklarında toz veya küçük böcek yumurtası olabilir.',
+  prep:'Sıcak suyla fırçala ve 90–100 °C fırında 30 dk sterilize et.'}
+];
+pages.materials=(cat='all')=>{
+ const cats=[['all','Tümü'],['botanik','Botanik & Yaprak'],['tas','Taş & Kaya'],['odun','Odun & Dal']];
+ const list=cat==='all'?naturalMaterials:naturalMaterials.filter(m=>m.cat===cat);
+ const chips=`<div class="chips" style="margin-bottom:10px">${cats.map(([k,l])=>button('matCat:'+k,l,cat===k?'chip on':'chip')).join('')}</div>`;
+ const cards=list.map(m=>block(
+  `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px"><b style="font-size:1rem">${esc(m.name)}</b><span class="badge" style="position:static;font-size:.72rem;white-space:nowrap">${esc(m.badge)}</span></div>`+
+  `<div style="font-size:.86rem;line-height:1.45;display:grid;gap:6px">`+
+  `<div><b>✨ Ne İşe Yarar:</b> ${esc(m.use)}</div>`+
+  `<div><b>💧 Su / Ortam Etkisi:</b> ${esc(m.water)}</div>`+
+  `<div><b>⚠️ Riskler:</b> ${esc(m.risk)}</div>`+
+  `<div style="background:rgba(52,211,153,0.1);border-left:3px solid #34d399;padding:7px 10px;border-radius:8px"><b>🛠️ Hazırlık:</b> ${esc(m.prep)}</div>`+
+  `</div>`
+ )).join('');
+ setPage('Doğal Malzemeler & Botanikler',chips+row('go:article:foraging','Doğadan Malzeme Toplama & Test Rehberi','BookOpen','Sirke testi, ağaç ayrımı ve güvenli sterilizasyon')+cards,1);
+ handlers.matCat=k=>{scene.args=[k];render(true);};
 };
 pages.article=key=>{
  const a=articlesBooklet[key];if(!a)return go('habitatGuides');
