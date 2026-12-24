@@ -1350,7 +1350,134 @@ pages.guide=key=>{
  });
 };
 const issues=['Hayvan sağlığı','Bitki sağlığı','Algler ve tortular','Küf ve mantarlar','Su ve ortam','Malzeme ve ekipman'];
-pages.problems=()=>setPage('Sorun rehberleri',contextPicker()+row('go:findings','Gördüğünü tarif et','Eye','Benzer oluşumları incele')+issues.map((t,i)=>thumb('issue:'+i,['beta','cat1','leaf','fungi_1','hab0','wood'][i],t,'',true)).join(''),1);
+const diseaseCatalog={
+ 0:[
+  {name:'Beyaz Benek (Ich / Ichthyophthirius)',sev:'🔴 Yüksek · Hızlı yayılır',
+   sym:'Vücutta ve yüzgeçlerde tuz tanesi gibi küçük beyaz noktalar, dekorlara sürtünme, hızlı soluma, yüzgeç kısma.',
+   cause:'Ani sıcaklık düşüşü, karantinasız yeni balık ekleme, nakliye stresi ve zayıf bağışıklık.',
+   effect:'Tedavi edilmezse solungaçlara yerleşerek nefes almayı engeller; birkaç gün içinde tüm tanka yayılıp toplu ölüme yol açabilir.',
+   fix:'Sıcaklığı kademeli 28–29 °C’ye çıkar (tür uygunsa) ve oksijeni/havalandırmayı artır. Karantina veya ana tankta parazit ilacı (malakit yeşili / formalin bazlı) uygula; aktif karbonu filtreden çıkar. Belirtiler geçtikten sonra 3–4 gün daha devam et.'},
+  {name:'Yüzgeç / Kuyruk Erimesi (Fin Rot)',sev:'🟠 Orta–Yüksek',
+   sym:'Yüzgeç uçlarında beyazlaşma, saçaklanma, yırtılma ve zamanla gövdeye doğru kısalma.',
+   cause:'Kötü su kalitesi (yüksek nitrat/amonyak), yüzgeç ısıran tank arkadaşları veya keskin dekor yaralanmaları.',
+   effect:'Erken aşamada durdurulabilir; ilerlerse gövde dokusuna ulaşıp ölümcül sistemik bakteriyel enfeksiyona dönüşür.',
+   fix:'Önce su değerlerini ölç ve %30–40 temiz su değişimi yap. Saldırgan balıkları ayır. Hafif vakalarda temiz su + catappa yaprağı yeterlidir; ilerlemiş vakalarda karantina tankında antibakteriyel tedavi uygula.'},
+  {name:'Mantar Enfeksiyonu (Saprolegnia)',sev:'🟠 Orta–Yüksek',
+   sym:'Yaralı bölgede, ağızda veya yüzgeçte pamuksu beyaz/grimsi tüy gibi küme.',
+   cause:'Mekanik yaralanma sonrası kötü su kalitesi, düşük sıcaklık ve organik atık birikimi.',
+   effect:'Açık dokuyu hızla sarar, ikincil bakteriyel enfeksiyonlara kapı açar ve balığı zayıf düşürür.',
+   fix:'Su değişimi ve dip çekimiyle organik yükü düşür. Karantina tankında metilen mavisi veya mantar ilacı uygula; tuz toleranslı tatlı su balıklarında hafif akvaryum tuzu banyosu destek sağlar.'},
+  {name:'Dropsy (Pul Kabarması & Şişlik)',sev:'🔴 Kritik',
+   sym:'Karında aşırı şişlik, pulların çam kozalağı gibi dışa kabarması, göz fırlaması, halsizlik ve iştahsızlık.',
+   cause:'İleri böbrek/organ yetmezliği, kronik kötü su kalitesi veya şiddetli iç bakteriyel enfeksiyon.',
+   effect:'İleri aşamada kurtulma şansı düşüktür; sıvı birikimi iç organlara baskı yaparak kısa sürede ölüme yol açar.',
+   fix:'Balığı hemen ayrı karantina tankına al. Epsom tuzu banyosu (magnezyum sülfat) sıvı basıncını azaltmaya yardımcı olur; geniş spektrumlu antibakteriyel tedavi ve kusursuz su kalitesi şarttır.'},
+  {name:'İç Parazit / Çökük Karın',sev:'🟠 Orta–Yüksek',
+   sym:'Yem yemesine rağmen aşırı zayıflama, içe çökmüş karın, şeffaf/beyaz ipliksi dışkı.',
+   cause:'Karantinasız canlı ekleme, kirli canlı yemler veya stres altında parazit çoğalması.',
+   effect:'Besin emilimini engeller, balığı yavaş yavaş eritir ve dışkı yoluyla diğer balıklara bulaşır.',
+   fix:'Karantinada parazit karşıtı (praziquantel / metronidazol bazlı) ilaçlı yem veya su tedavisi uygula; dip çekimiyle dışkıları düzenli temizle.'},
+  {name:'Karideslerde Kabuk Değiştirme Sorunu (White Ring)',sev:'🔴 Yüksek',
+   sym:'Karidesin sırtında baş ile gövde arasında belirgin beyaz halka/çatlak, hareketsizlik.',
+   cause:'Yanlış GH/KH mineral dengesi (aşırı yumuşak veya aşırı sert su), ani su değişimi veya mineral eksikliği.',
+   effect:'Karides eski kabuğundan çıkamaz ve kısa süre içinde ölür.',
+   fix:'GH (6–8 °dGH Neocaridina, 4–6 °dGH Caridina) ve KH değerlerini ölç. Su değişimlerini damla yöntemiyle yavaş yap; mineral takviyesi ve dengeli yem kullan.'},
+  {name:'Sürüngenlerde Deri Dökme Sorunu (Stuck Shed)',sev:'🟡 Orta',
+   sym:'Parmak uçlarında, kuyruk ucunda veya göz çevresinde kopmayan kuru eski deri parçaları.',
+   cause:'Teraryumda yetersiz nem, nemli saklanma mağarasının (humid hide) olmaması veya vitamin eksikliği.',
+   effect:'Parmak ve kuyruk ucunda kan dolaşımını sıkıştırıp doku kaybına (nekroz) yol açabilir.',
+   fix:'Teraryum nemini türün ideal aralığına çek, ıslak sphagnum yosunlu nem kutusu koy. Hayvanı ılık nemli havlu kutusunda 15 dk bekletip yumuşayan deriyi ıslak pamuklu çubukla nazikçe al (asla kuru çekme!).'},
+  {name:'Sürüngenlerde Metabolik Kemik Hastalığı (MBD)',sev:'🔴 Kritik',
+   sym:'Yumuşak/bükülen çene, titreme, eğri bacaklar, tırmanamama ve yürürken sürünme.',
+   cause:'UVB lambasının olmaması veya ömrünün bitmesi, kalsiyum + D3 takviyesi eksikliği.',
+   effect:'Kalıcı kemik deformasyonu, kırıklar ve tedavi edilmezse organ yetmezliği ile ölüm.',
+   fix:'Acilen egzotik veteriner desteği al. Doğru oranlı UVB lamba tak (6–12 ayda bir yenile) ve yemleri düzenli kalsiyum/D3 ile tozla.'}
+ ],
+ 1:[
+  {name:'Yaprak Sararması / Kloroz (Azot & Demir Eksikliği)',sev:'🟡 Orta',
+   sym:'Eski yaprakların geneli sararıyorsa Azot (N); yeni genç yapraklar damarları yeşil kalıp sararıyorsa Demir (Fe) eksikliğidir.',
+   cause:'Yetersiz sıvı/kök gübreleme, çok düşük balık yükü veya besinsiz nötr kum.',
+   effect:'Bitki büyümesi durur, zayıflayan yapraklar çürüyüp suda alg patlamasını tetikler.',
+   fix:'Eski yaprak sararmasında makro (NPK), yeni yaprak sararmasında mikro/demir gübresini düzenli dozla. Çürüyen yaprakları budayıp tanktan çıkar.'},
+  {name:'Yapraklarda Küçük Delikler (Potasyum Eksikliği)',sev:'🟡 Orta',
+   sym:'Özellikle eski yapraklarda iğne deliği gibi başlayıp büyüyen sarı kenarlı delikler.',
+   cause:'Suda potasyum (K) eksikliği — musluk suyunda ve balık atıklarında potasyum çok az bulunur.',
+   effect:'Yapraklar parçalanır, bitki fotosentez gücünü kaybeder.',
+   fix:'Haftalık potasyum (K) içeren sıvı gübre ekle; hızlı büyüyen bitkilerde haftada 2–3 kez bölünmüş dozlama yap.'},
+  {name:'Bitki Erimesi (Crypt / Adaptasyon Erimesi)',sev:'🟡 Düşük–Orta',
+   sym:'Yeni dikilen bitkilerin yapraklarının şeffaflaşıp jel gibi erimesi.',
+   cause:'Emers (su dışı) yetiştirilen bitkinin su altına geçişi veya ani sıcaklık/pH/CO₂ değişimi.',
+   effect:'Genellikle sadece eski yapraklar erir; kök/rizom sağlamsa yeni su altı yaprakları çıkar.',
+   fix:'Eriyen yaprakları kesip tanktan al (amonyak yapmasın). Kökü sökme, su değerlerini sabit tut — 2–3 haftada taze yaprak verir.'}
+ ],
+ 2:[
+  {name:'Kahverengi Diyatom (Yeni Tank Algi)',sev:'🟢 Düşük',
+   sym:'Camda, kumda ve yapraklarda parmakla kolayca silinen kahverengi tozlu tabaka.',
+   cause:'Yeni kurulan tanklarda sudaki silikat artışı ve henüz oturmamış biyolojik döngü.',
+   effect:'Canlılara doğrudan zararı yoktur; sadece bitki yapraklarını kaplarsa ışığı keser.',
+   fix:'Sabırlı ol! Haftalık su değişimi yap, camı sil, otocinclus/nerite/karides ekle. Tank oturdukça 3–6 haftada kendiliğinden kaybolur.'},
+  {name:'Siyah Sakal Yosunu (BBA)',sev:'🟠 Orta',
+   sym:'Dekor kenarlarında, filtre çıkışında ve yavaş büyüyen yaprak uçlarında koyu gri/siyah fırça gibi tüyler.',
+   cause:'Dalgalanan CO₂ seviyesi, yetersiz su akıntısı ve organik atık birikimi.',
+   effect:'Balıklara zararsızdır ama yaprakları boğar ve mekanik olarak temizlemesi zordur.',
+   fix:'CO₂ seviyesini sabitle, akıntıyı ölü nokta kalmayacak şekilde ayarla, filtre ve dip temizliği yap. Çok kaplı yaprakları buda; Siamese Algae Eater (SAE) veya lokal sıvı karbon destek olur.'},
+  {name:'Yeşil Saç / İplik Algi',sev:'🟡 Düşük–Orta',
+   sym:'Bitki ve mosslara dolanan uzun yeşil ipliksi lifler.',
+   cause:'Aşırı uzun/güçlü aydınlatma süresi, yüksek ışık + düşük CO₂/besin dengesizliği.',
+   effect:'Mossları ve ince yapraklı bitkileri boğabilir; küçük yavrular dolanabilir.',
+   fix:'Işık süresini günde 6–7 saate düşür. Diş fırçası/çubukla sararak topla, düzenli su değişimi yap; Amano karidesi çok etkilidir.'},
+  {name:'Mavi-Yeşil Alg (Siyanobakteri)',sev:'🔴 Yüksek',
+   sym:'Tabanı ve bitkileri battaniye gibi saran parlak mavi-yeşil jelimsi tabaka, ağır bataklık kokusu.',
+   cause:'Çok düşük nitrat (0 ppm), durgun su akıntısı ve organik tortu birikimi (aslında bir bakteridir).',
+   effect:'Hızla tüm tankı boğar, toksin salgılayabilir ve oksijeni tüketir.',
+   fix:'Tüm tabakayı hortumla sifonla, akıntıyı artır, nitrat sıfırsa hafifçe yükselt. 3–4 gün tam karartma (blackout) + ardından büyük su değişimi çok etkilidir.'}
+ ],
+ 3:[
+  {name:'Teraryumda Beyaz Tüylü Küf',sev:'🟡 Orta',
+   sym:'Odun, torf veya yaprak döküntüsünde beyaz pamuksu küf tabakası.',
+   cause:'Yeni kurulumda yüksek nem + yetersiz hava sirkülasyonu + yenmemiş yem/çürüyen organik madde.',
+   effect:'Aşırı çoğalırsa teraryum canlılarında solunum yolu stresine yol açabilir.',
+   fix:'Havalandırmayı artır, yenmemiş yemleri hemen al. Biyoaktif teraryumlara **Springtail (Sıçrar kuyruk)** ve **İzopod** eklemek küfü doğal yoldan tamamen yok eder!'},
+  {name:'Akvaryum Odununda Beyaz Biyofilm',sev:'🟢 Çok Düşük (Zararsız)',
+   sym:'Yeni suya konulan mangrow/yati kökünde şeffaf-beyaz jölemsi tabaka.',
+   cause:'Odunun içindeki doğal şekerlerle beslenen zararsız bakteriler.',
+   effect:'Canlılara hiçbir zararı yoktur, hatta salyangoz ve karidesler bayılarak yer.',
+   fix:'Hiç ilaç kullanma! İstersen su değişiminde hortumla çekebilirsin; 2–4 hafta içinde kendiliğinden tamamen yok olur.'}
+ ],
+ 4:[
+  {name:'Amonyak / Nitrit Zehirlenmesi (Yeni Tank Sendromu)',sev:'🔴 Kritik',
+   sym:'Balıklarda hızlı solungaç hareketi, kızarık solungaçlar, yüzeyde nefes alma, ani ölümler.',
+   cause:'Azot döngüsü oturmadan canlı ekleme, aşırı yemleme veya filtre süngerini musluk suyuyla yıkama.',
+   effect:'Çok düşük seviyelerde bile solungaçları yakar ve saatler içinde ölümcül olur.',
+   fix:'HEMEN %40–50 kloru giderilmiş su değişimi yap! Yemlemeyi 2–3 gün kes, havalandırmayı maksimuma al, bakteri kültürü ve amonyak bağlayıcı su düzenleyici ekle.'},
+  {name:'Bakteri Patlaması (Süt Gibi Bulanık Su)',sev:'🟡 Düşük–Orta',
+   sym:'Suyun beyaz/süt renginde puslu görünmesi.',
+   cause:'Yeni kurulum, aşırı yemleme veya filtre temizliği sonrası faydalı bakteri dengesinin şaşması.',
+   effect:'Sudaki çözünmüş oksijeni hızlı tüketebilir.',
+   fix:'Yüzey dalgalanmasını/havalandırmayı artır, yemlemeyi azalt. Filtreye dokunma; döngü oturunca 2–5 günde kendiliğinden berraklaşır.'}
+ ],
+ 5:[
+  {name:'Kireçli Kaya / pH & GH Yükselmesi',sev:'🟡 Orta',
+   sym:'Su sertliğinin (GH/KH) ve pH’ın zamanla beklenmedik şekilde yükselmesi.',
+   cause:'Akvaryuma salınım yapan kireçli/karbonatlı kayaların (ör. bazı Seiryu/kireçtaşları) konulması.',
+   effect:'Yumuşak su seven türlerde (ör. Caridina karidesi, Neon Tetra, Diskus) stres ve kabuk/üreme sorunu yapar.',
+   fix:'Şüphelendiğin kayaya birkaç damla sirke/tuz ruhu damlat; köpürüyorsa kireç salınımı yapar. Yumuşak su tanklarında lav kayası, dragon stone veya kireçsiz nehir taşı kullan.'}
+ ]
+};
+pages.problems=()=>setPage('Hastalık ve Sorun Rehberi',contextPicker()+row('go:findings','Gördüğünü tarif et','Eye','Benzer oluşumları incele')+issues.map((t,i)=>thumb('issue:'+i,['beta','cat1','leaf','fungi_1','hab0','wood'][i],t,(diseaseCatalog[i]?.length||0)+' rehber · belirti, neden ve çözüm',true)).join(''),1);
+pages.issueCatalog=(catIdx=0)=>{
+ const idx=+catIdx||0,list=diseaseCatalog[idx]||[];
+ const cards=list.map(d=>block(
+  `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px"><b style="font-size:1rem">${esc(d.name)}</b><span class="badge" style="position:static;font-size:.72rem;white-space:nowrap">${esc(d.sev)}</span></div>`+
+  `<div style="font-size:.86rem;line-height:1.45;display:grid;gap:6px">`+
+  `<div><b>🔍 Belirtiler:</b> ${esc(d.sym)}</div>`+
+  `<div><b>⚠️ Nedenler:</b> ${esc(d.cause)}</div>`+
+  `<div><b>💥 Canlıya Etkisi / Sonuç:</b> ${esc(d.effect)}</div>`+
+  `<div style="background:rgba(52,211,153,0.1);border-left:3px solid #34d399;padding:8px 10px;border-radius:8px"><b>✅ Çözüm:</b> ${esc(d.fix)}</div>`+
+  `</div>`
+ )).join('');
+ setPage(issues[idx]||'Hastalık Rehberi',contextPicker()+note('Bu rehber bilgi ve ilk müdahale amaçlıdır; ağır veya belirsiz vakalarda egzotik veteriner desteği al.')+cards+action('logIssue:'+idx,'Bu kategoride gözlem kaydet','NotebookPen','secondary'),1);
+};
 const langNames={tr:'Türkçe',en:'English',de:'Deutsch'};
 function applyLang(){
  const l=state.lang||'tr';
@@ -1411,7 +1538,8 @@ Object.assign(handlers,{
  },
  dismissNudge(k){state.dismissedNudges=state.dismissedNudges||{};state.dismissedNudges[k]=new Date().toISOString();persist();toast('Hatırlatma 7 günlüğüne geçildi');render(true);},
  toggleNudges(){state.nudgesOff=!state.nudgesOff;persist();if(!state.nudgesOff&&typeof Notification!=='undefined'&&Notification.permission==='default'){try{Notification.requestPermission()}catch{}}toast(state.nudgesOff?'Nazik bakım bildirimleri kapatıldı':'Nazik bakım bildirimleri açıldı');render(true);},
- issue(i){
+ issue(i){go('issueCatalog',+i);},
+ logIssue(i){
   if(+i===5)return go('guide','decor');
   const options=[['Davranış değişti','İştah değişti','Görünüm değişti'],['Kahverengi tabaka','Yapraklarda bozulma','Büyüme yavaşladı'],['Kahverengi tabaka','Yüzeyde birikim','Camda izler'],['Tüylü tabaka','Renk değişimi','Yüzeyde birikim'],['Su rengi değişti','Bulanıklık','Seviye değişti']][i];
   requireSpace(()=>dialog(issues[i],options.map((x,k)=>toggle('x'+k,x)).join('')+
