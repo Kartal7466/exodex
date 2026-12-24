@@ -1130,38 +1130,141 @@ pages.sim=()=>{
        }
       }});
      }else if(sp.section==='plants'){
-      const bx=Math.cos(ang)*rad*W,bz=Math.sin(ang)*rad*D,sway=Math.sin(frame*0.022+idx)*0.025;
-      const isRed=/rotala|ludwigia|alternanthera|red|kırmızı|macrandra/i.test(nm);
-      if(sp.group==='Yüzenler'&&curWtr>0.1){
+      const bx=Math.cos(ang)*rad*W,bz=Math.sin(ang)*rad*D,sway=Math.sin(frame*0.022+idx)*0.022;
+      const isRed=/rotala|ludwigia|alternanthera|red|kırmızı|macrandra|reineckii|blood/i.test(nm);
+      const isCarpet=/monte carlo|micranthemum|cuba|callitrichoides|glosso|parvula|eleocharis|hairgrass|lilaeopsis|marsilea|utricularia|staurogyne|zemin|halı|taban/i.test(nm)||sp.group==='Zemin';
+      const isFloat=sp.group==='Yüzenler'||/salvinia|frogbit|limnobium|pistia|su marulu|su mercimeği|duckweed|lemna|phyllanthus|red root|azolla|yüzen/i.test(nm);
+      const isMoss=sp.group==='Yosunlar'||/moss|yosun|fissidens|riccia|pelia|subwassertang/i.test(nm);
+      const isFern=sp.group==='Eğreltiler'||/fern|microsorum|bolbitis|eğrelti/i.test(nm);
+      const isEpi=isMoss||isFern||sp.group==='Epifitler'||/anubias|buce|epifit|rizom/i.test(nm);
+      const isRibbon=/vallisneria|saz|crinum|cyperus|sagittaria/i.test(nm);
+      const isRosette=/echinodorus|kılıç|amazon|cryptocoryne|kripto|aponogeton|lotus|nymphaea|rozet/i.test(nm);
+
+      if(isCarpet){
+       // Gerçek zemin kaplama halısı (Monte Carlo / Cuba / Parvula çimi) — zemine yayılır!
+       const isGrass=/parvula|eleocharis|hairgrass|lilaeopsis|çim|utricularia/i.test(nm);
+       const patches=5;
+       for(let p=0;p<patches;p++){
+        const pa=(idx*1.7+p*1.25),pr=0.06+((idx+p)%5)*0.095;
+        const cx3=Math.cos(pa)*W*pr,cz3=Math.sin(pa)*D*pr;
+        const [px,py,pz,ps]=proj(cx3,floorY+0.008,cz3);
+        const s=cmScale(6,ps);
+        drawables.push({z:pz,fn:()=>{
+         if(isGrass){
+          for(let b=-4;b<=4;b++){
+           const bx2=px+b*2.1*s,bh=(7+(Math.abs(b)%3)*3)*s;
+           ctx.strokeStyle=b%2?'#22c55e':'#4ade80';ctx.lineWidth=Math.max(0.7,1.1*s);
+           ctx.beginPath();ctx.moveTo(bx2,py);ctx.quadraticCurveTo(bx2+b*0.7*s+sway*40,py-bh*0.6,bx2+b*1.4*s+sway*65,py-bh);ctx.stroke();
+          }
+         }else{
+          // Monte Carlo / Cuba: sık, yuvarlak parlak yeşil halı yaprakçıkları
+          ctx.fillStyle='#15803d';ctx.beginPath();ctx.ellipse(px,py+1*s,12*s,4.8*s,0,0,Math.PI*2);ctx.fill();
+          for(let k=0;k<9;k++){
+           const ka=k*0.7+p,kr=(2.5+(k%3)*2.8)*s;
+           ctx.fillStyle=k%3===0?'#86efac':k%2?'#4ade80':'#22c55e';
+           ctx.beginPath();ctx.ellipse(px+Math.cos(ka)*kr,py+Math.sin(ka)*kr*0.42-1.2*s,2.8*s,1.8*s,ka,0,Math.PI*2);ctx.fill();
+          }
+         }
+        }});
+       }
+      }else if(isFloat&&curWtr>0.08){
+       // Yüzey bitkileri: su üstünde yüzen rozet/yapraklar + suya sarkan ince kökler
+       const isRedRoot=/red root|phyllanthus/i.test(nm);
+       const isDuck=/duckweed|mercimeği|lemna/i.test(nm);
        const [px,py,pz,ps]=proj(bx+sway,waterTop,bz);
-       const s=cmScale(5,ps);
+       const s=cmScale(isDuck?3.2:5.5,ps);
        drawables.push({z:pz,fn:()=>{
-        ctx.strokeStyle='rgba(175,215,155,0.5)';ctx.lineWidth=1;
-        ctx.beginPath();ctx.moveTo(px-3*s,py);ctx.quadraticCurveTo(px-1*s,py+10*s,px-4*s,py+16*s);ctx.moveTo(px+3*s,py);ctx.quadraticCurveTo(px+5*s,py+9*s,px+2*s,py+15*s);ctx.stroke();
-        ctx.fillStyle='#4bc455';ctx.beginPath();ctx.ellipse(px,py,11*s,4.8*s,0,0,Math.PI*2);ctx.fill();
-        ctx.fillStyle='#7de882';ctx.beginPath();ctx.ellipse(px-4*s,py-1*s,5.5*s,2.6*s,0.2,0,Math.PI*2);ctx.fill();
+        if(isDuck){
+         for(let k=0;k<7;k++){
+          const dx=(k-3)*3.2*s,dy=Math.sin(k*2.1)*2*s;
+          ctx.fillStyle=k%2?'#4ade80':'#86efac';ctx.beginPath();ctx.ellipse(px+dx,py+dy,2.3*s,1.2*s,0,0,Math.PI*2);ctx.fill();
+         }
+        }else{
+         ctx.strokeStyle=isRedRoot?'rgba(239,68,68,0.65)':'rgba(180,220,160,0.55)';ctx.lineWidth=Math.max(0.7,0.9*s);
+         for(let r=-2;r<=2;r++){
+          const rl=(14+(Math.abs(r)%2)*7)*s;
+          ctx.beginPath();ctx.moveTo(px+r*2.2*s,py+1*s);ctx.quadraticCurveTo(px+r*2.5*s+sway*50,py+rl*0.55,px+r*1.8*s+sway*80,py+rl);ctx.stroke();
+         }
+         for(let k=0;k<5;k++){
+          const a=k*Math.PI*2/5+idx;
+          ctx.fillStyle=isRedRoot?(k%2?'#dc2626':'#4ade80'):(k%2?'#22c55e':'#86efac');
+          ctx.beginPath();ctx.ellipse(px+Math.cos(a)*4.2*s,py+Math.sin(a)*1.8*s,4.8*s,2.3*s,a*0.3,0,Math.PI*2);ctx.fill();
+         }
+        }
        }});
-      }else if(['Epifitler','Eğreltiler','Yosunlar'].includes(sp.group)){
-       const [px,py,pz,ps]=proj(bx,floorY+0.04,bz);
-       const s=cmScale(9,ps);
-       drawables.push({z:pz,fn:()=>{
-        ctx.fillStyle='#444c52';ctx.beginPath();ctx.ellipse(px,py+3*s,9*s,4.5*s,0,0,Math.PI*2);ctx.fill();
+      }else if(isEpi){
+       // Epifitler & Yosunlar: dal/kök veya kaya varsa üzerine tutunur, yoksa küçük lav taşına sabitlenir!
+       let ex=bx,ey=floorY+0.04,ez=bz,anchored=false;
+       if(woodCnt>0){
+        const wi=idx%woodCnt,side=wi%2===0?1:-1,spread=(Math.floor(wi/2)*0.18),topH=H*(0.42+(wi%3)*0.14);
+        ex=side*(W*(0.16+spread*0.45))-side*W*0.14;ey=floorY+topH*0.52;ez=(wi%3-1)*D*0.18-D*0.06;anchored=true;
+       }else if(rockCnt>0){
+        const ri=idx%rockCnt,ra=ri*2.15+0.4,rd=0.14+(ri%3)*0.11;
+        ex=Math.cos(ra)*W*rd;ey=floorY+0.09;ez=Math.sin(ra)*D*rd;anchored=true;
+       }
+       const [px,py,pz,ps]=proj(ex,ey,ez);
+       const s=cmScale(isMoss?7:9.5,ps);
+       drawables.push({z:pz-0.01,fn:()=>{
+        if(!anchored){ctx.fillStyle='#3f464d';ctx.beginPath();ctx.ellipse(px,py+3.5*s,8.5*s,4*s,0,0,Math.PI*2);ctx.fill();}
+        if(isMoss){
+         // Yosun: yumuşak tüylü yastık doku
+         for(let k=0;k<11;k++){
+          const ka=k*0.6+idx,kr=(2+(k%3)*3.2)*s;
+          ctx.fillStyle=k%3===0?'#4ade80':k%2?'#16a34a':'#15803d';
+          ctx.beginPath();ctx.arc(px+Math.cos(ka)*kr,py+Math.sin(ka)*kr*0.55-1*s,2.6*s,0,Math.PI*2);ctx.fill();
+         }
+        }else if(isFern){
+         // Java Fern / Bolbitis: uzun sivri mızraksı yapraklar
+         for(let k=-2;k<=2;k++){
+          const a=-Math.PI/2+k*0.32+sway*1.5;
+          ctx.fillStyle=k%2?'#15803d':'#22c55e';
+          ctx.beginPath();ctx.ellipse(px+Math.cos(a)*11*s,py+Math.sin(a)*11*s,10.5*s,2.3*s,a,0,Math.PI*2);ctx.fill();
+         }
+        }else{
+         // Anubias / Bucephalandra: rizom + parlak koyu geniş yapraklar + orta damar
+         const isBuce=/buce/i.test(nm);
+         ctx.strokeStyle='#14532d';ctx.lineWidth=Math.max(1.2,2.4*s);ctx.beginPath();ctx.moveTo(px-6*s,py+1*s);ctx.lineTo(px+6*s,py+1*s);ctx.stroke();
+         for(let k=-2;k<=2;k++){
+          const a=-Math.PI/2+k*0.42+sway;
+          const lx=px+Math.cos(a)*8.5*s,ly=py+Math.sin(a)*8.5*s;
+          ctx.fillStyle=isBuce?(k%2?'#115e59':'#0f766e'):(k%2?'#14532d':'#166534');
+          ctx.beginPath();ctx.ellipse(lx,ly,6.5*s,3.4*s,a,0,Math.PI*2);ctx.fill();
+          ctx.strokeStyle='rgba(187,247,208,0.45)';ctx.lineWidth=0.7;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(lx,ly);ctx.stroke();
+         }
+        }
+       }});
+      }else if(isRibbon){
+       // Vallisneria / Saz: su yüzeyine kadar uzanan ince kıvrımlı şeritler
+       const p0=proj(bx,floorY,bz),pTop=proj(bx+sway*2.2,Math.min(waterTop,floorY+H*0.72),bz);
+       drawables.push({z:p0[2],fn:()=>{
+        const s=cmScale(9,p0[3]);
         for(let k=-2;k<=2;k++){
-         const a=-Math.PI/2+k*0.36+Math.sin(frame*0.02+idx+k)*0.03;
-         ctx.fillStyle=k%2?'#1d6f38':'#2f9e53';
-         ctx.beginPath();ctx.ellipse(px+Math.cos(a)*9*s,py+Math.sin(a)*9*s,7.5*s,3.2*s,a,0,Math.PI*2);ctx.fill();
+         ctx.strokeStyle=k%2?'#22c55e':'#4ade80';ctx.lineWidth=Math.max(1.1,2.2*s);
+         ctx.beginPath();ctx.moveTo(p0[0]+k*2.5*s,p0[1]);ctx.quadraticCurveTo(p0[0]+k*6*s+sway*90,(p0[1]+pTop[1])/2,pTop[0]+k*5*s+sway*140,pTop[1]+Math.abs(k)*4*s);ctx.stroke();
+        }
+       }});
+      }else if(isRosette){
+       // Amazon Sword / Cryptocoryne: merkezden dışa açılan geniş rozet yapraklar
+       const [px,py,pz,ps]=proj(bx,floorY+0.02,bz);
+       const s=cmScale(12,ps);
+       drawables.push({z:pz,fn:()=>{
+        for(let k=-3;k<=3;k++){
+         const a=-Math.PI/2+k*0.30+sway;
+         ctx.fillStyle=isRed?(k%2?'#991b1b':'#dc2626'):(k%2?'#15803d':'#22c55e');
+         ctx.beginPath();ctx.ellipse(px+Math.cos(a)*11*s,py+Math.sin(a)*11*s,9.5*s,3.4*s,a,0,Math.PI*2);ctx.fill();
         }
        }});
       }else{
-       const p0=proj(bx,floorY,bz),p1=proj(bx+sway*0.5,floorY+H*0.24,bz),p2=proj(bx+sway,floorY+H*0.46,bz);
+       // Gövdeli arka/orta plan bitkileri (Rotala, Ludwigia, Bacopa, Hygrophila vb.)
+       const p0=proj(bx,floorY,bz),p1=proj(bx+sway*0.5,floorY+H*0.24,bz),p2=proj(bx+sway,floorY+H*0.48,bz);
        drawables.push({z:p1[2],fn:()=>{
         const s=cmScale(10,p1[3]);
-        ctx.strokeStyle=isRed?'#991b1b':'#2a823c';ctx.lineWidth=Math.max(1,2.2*s);ctx.beginPath();ctx.moveTo(p0[0],p0[1]);ctx.quadraticCurveTo(p1[0]+3*s,p1[1],p2[0],p2[1]);ctx.stroke();
-        for(let step=1;step<=5;step++){
-         const t=step/5,lx=p0[0]*(1-t)+p2[0]*t,ly=p0[1]*(1-t)+p2[1]*t;
-         ctx.fillStyle=isRed?(step%2?'#dc2626':'#f87171'):(step%2?'#38a169':'#68d391');
-         ctx.beginPath();ctx.ellipse(lx-5*s,ly,5.5*s,2.2*s,-0.45,0,Math.PI*2);ctx.fill();
-         ctx.beginPath();ctx.ellipse(lx+5*s,ly,5.5*s,2.2*s,0.45,0,Math.PI*2);ctx.fill();
+        ctx.strokeStyle=isRed?'#991b1b':'#2a823c';ctx.lineWidth=Math.max(1,2.0*s);ctx.beginPath();ctx.moveTo(p0[0],p0[1]);ctx.quadraticCurveTo(p1[0]+3*s,p1[1],p2[0],p2[1]);ctx.stroke();
+        for(let step=1;step<=6;step++){
+         const t=step/6,lx=p0[0]*(1-t)+p2[0]*t,ly=p0[1]*(1-t)+p2[1]*t;
+         ctx.fillStyle=isRed?(step>4?'#f87171':'#dc2626'):(step%2?'#22c55e':'#4ade80');
+         ctx.beginPath();ctx.ellipse(lx-4.8*s,ly,5.2*s,2.1*s,-0.45,0,Math.PI*2);ctx.fill();
+         ctx.beginPath();ctx.ellipse(lx+4.8*s,ly,5.2*s,2.1*s,0.45,0,Math.PI*2);ctx.fill();
         }
        }});
       }
