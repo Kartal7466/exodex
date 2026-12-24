@@ -535,7 +535,7 @@ pages.tools=()=>{
  stack(row('go:calendar','Takvim ve hatırlatıcılar','CalendarDays',next?timeString(next.date)+' · '+next.title:'Planlanmış görev yok')+
  row('task','Hatırlatıcı oluştur','Bell')+row('vacation','Tatil modu','Sun',state.vacation||'Kapalı'))+
  title('Hesaplama ve analiz')+stack(row('go:calc','Hesaplama araçları','Calculator')+
- row('need:stats','İstatistikler','ChartLine')+row('need:sim','Simülasyon','Waves')+row('need:equipment','Ekipman ve malzemeler','Settings')),3,'','',true);
+ row('need:stats','İstatistikler','ChartLine')+row('need:sim','Simülasyon','Waves')),3,'','',true);
 };
 pages.calc=(tabIdx=0)=>{
  const idx=+tabIdx||0,t=current()||{};
