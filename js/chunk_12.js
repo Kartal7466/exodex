@@ -2149,7 +2149,7 @@ Object.assign(handlers,{
   ];
   dialog('Tema / Görünüm Seç',
    `<div style="display:grid;gap:10px">`+opts.map(([k,t,d,sw])=>
-    `<button type="button" data-act="setTheme:${k}" class="card" style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;margin:0;border:2px solid ${cur===k?'var(--acc)':'transparent'};text-align:left">`+
+    `<button type="button" data-do="setTheme:${k}" class="card" style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;margin:0;border:2px solid ${cur===k?'var(--acc)':'transparent'};text-align:left">`+
     `<div><b style="display:block">${t}</b><small style="margin-top:2px">${d}</small></div>`+
     `<div style="display:flex;gap:4px;flex:none">${sw.map(c=>`<span style="width:16px;height:16px;border-radius:50%;background:${c};border:1px solid rgba(128,128,128,.35)"></span>`).join('')}</div></button>`
    ).join('')+`</div>`,()=>modal.close(),'Kapat');
@@ -2164,7 +2164,7 @@ Object.assign(handlers,{
  langPick(){
   const cur=state.lang||'tr';
   const cards=[['tr','🇹🇷','Türkçe','Türkiye · Varsayılan'],['en','🇬🇧','English','International'],['de','🇩🇪','Deutsch','Deutschland / Österreich']].map(([k,flag,name,sub])=>
-   `<button type="button" data-act="setLang:${k}" class="card" style="width:100%;display:flex;align-items:center;justify-content:space-between;padding:12px 14px;margin-bottom:8px;text-align:left;cursor:pointer;border:1.5px solid ${cur===k?'#34d399':'rgba(255,255,255,0.1)'}">`+
+   `<button type="button" data-do="setLang:${k}" class="card" style="width:100%;display:flex;align-items:center;justify-content:space-between;padding:12px 14px;margin-bottom:8px;text-align:left;cursor:pointer;border:1.5px solid ${cur===k?'#34d399':'rgba(255,255,255,0.1)'}">`+
    `<span style="display:flex;align-items:center;gap:10px"><span style="font-size:1.35rem">${flag}</span><span><b>${name}</b><div style="font-size:.78rem;opacity:.7">${sub}</div></span></span>`+
    `<span style="font-weight:700;color:#34d399">${cur===k?'✓':''}</span></button>`
   ).join('');
