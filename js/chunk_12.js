@@ -532,11 +532,11 @@ pages.tools=()=>{
  stack(row('go:calendar','Takvim ve hatırlatıcılar','CalendarDays',next?timeString(next.date)+' · '+next.title:'Planlanmış görev yok')+
  row('task','Hatırlatıcı oluştur','Bell')+row('vacation','Tatil modu','Sun',state.vacation||'Kapalı'))+
  title('Hesaplama ve analiz')+stack(row('go:calc','Hesaplama araçları','Calculator')+
- row('need:stats','İstatistikler','ChartLine')+row('need:sim','Simülasyon','Waves')+row('need:equipment','Ekipman ve malzemeler','Settings')+row('need:energy','Elektrik hesabı','Lightbulb')),3,'','',true);
+ row('need:stats','İstatistikler','ChartLine')+row('need:sim','Simülasyon','Waves')+row('need:equipment','Ekipman ve malzemeler','Settings')),3,'','',true);
 };
 pages.calc=(tabIdx=0)=>{
  const idx=+tabIdx||0,t=current()||{};
- const calcTabs=['Hacim & Kurulum','Dozlama','Tuzluluk','RO Karışım','CO₂ (pH–KH)'];
+ const calcTabs=['Hacim & Kurulum','Dozlama','Tuzluluk','RO Karışım','CO₂ (pH–KH)','Elektrik'];
  const navBar=tabs(calcTabs,idx,'calcTab');
  const baseNet=number(t.net)>0?number(t.net):(volume(t)?Math.round(volume(t)*0.85*10)/10:100);
  let body='';
@@ -563,10 +563,17 @@ pages.calc=(tabIdx=0)=>{
   ${duo(decimal('tap','Musluk suyu GH veya TDS',250,'min="1"'),decimal('ro','RO suyu GH veya TDS',5,'min="0"'))}
   ${decimal('target','Hedef GH veya TDS',120,'min="0"')}
   </form><div id="answer"></div>`)+note('Aynı birimi kullandığın sürece (ikisi de °dGH veya ikisi de ppm TDS) karışım oranı birebir geçerlidir.');
- }else{
+ }else if(idx===4){
   body=title('pH ve KH ile çözünmüş CO₂ tahmini')+block(`<form id="calc">
   ${duo(decimal('ph','Ölçülen pH',6.8,'step="0.05" min="5.0" max="9.0"'),decimal('kh','Ölçülen KH (°dKH)',4,'step="0.5" min="0.5" max="20"'))}
   </form><div id="answer"></div>`)+note('Bu hesaplama karbonat tamponlu tatlı su içindir. Aktif toprak, humus asitleri veya fosfat tamponları pH’ı düşürdüğü için sonucu gerçekte olduğundan yüksek gösterebilir; kesin kontrol için drop checker kullan.');
+ }else{
+  body=title('Cihaza göre elektrik tüketimi ve maliyet')+block(`<form id="calc">
+  ${select('devType','Ürün / Cihaz türü',['Isıtıcı','Aydınlatma / Işık','Filtre / Hava Motoru','Diğer'],'Isıtıcı')}
+  ${duo(decimal('watt','Güç (Watt)',100,'min="1"'),decimal('price','Elektrik birim fiyatı (TL/kWh)',2.6,'step="0.1" min="0.1"'))}
+  <div id="eHeater">${duo(decimal('targetT','Hedef su sıcaklığı (°C)',25,'min="15" max="35"'),decimal('roomT','Oda sıcaklığı (°C)',20,'min="5" max="35"'))}</div>
+  <div id="eHours" style="display:none">${decimal('hours','Günlük çalışma süresi (saat)',8,'min="0.5" max="24"')}</div>
+  </form><div id="answer"></div>`)+note('Isıtıcılar 24 saat sürekli yanmaz; oda sıcaklığı ile hedef sıcaklık arasındaki farka göre termostatın günde tahmini devrede kalma süresi hesaplanır.');
  }
  setPage('Hesaplama araçları',contextPicker()+body,3,'',navBar);
  handlers.calcTab=i=>{scene.args=[+i];render()};
@@ -596,12 +603,30 @@ pages.calc=(tabIdx=0)=>{
    if(!vol||tap===null||ro===null||target===null||tap<=ro||target<ro||target>tap){$('#answer').innerHTML=note('Hedef değer RO ile musluk suyu arasında olmalıdır.',true);return}
    const tapRatio=(target-ro)/(tap-ro),tapL=vol*tapRatio,roL=vol-tapL;
    $('#answer').innerHTML=`<hr>${facts([['RO (ozmoz) suyu',decimalTR(roL)+' L (%'+Math.round((1-tapRatio)*100)+')'],['Musluk suyu',decimalTR(tapL)+' L (%'+Math.round(tapRatio*100)+')'],['Karışım sonucu',decimalTR(target)+' (hedef)']])}`;
-  }else{
+  }else if(idx===4){
    const ph=number(v.ph),kh=number(v.kh);
    if(!ph||!kh){$('#answer').innerHTML=note('Geçerli pH ve KH değeri gir.',true);return}
    const co2=3*kh*Math.pow(10,7-ph);
    const status=co2<12?'Düşük · Bitkiler için yetersiz olabilir':co2<=30?'İdeal · Bitkili akvaryum hedef aralığı':co2<=40?'Yüksek · Balık solunumunu yakından izle':'Tehlikeli · Balıklar için zehirlenme riski!';
    $('#answer').innerHTML=`<hr>${desc('Tahmini çözünmüş CO₂')}<b class="large">${decimalTR(co2)} mg/L</b>${note(status,co2>30)}`;
+  }else{
+   const dev=v.devType||'Isıtıcı',watt=number(v.watt)||0,price=number(v.price)||2.6;
+   const isH=dev==='Isıtıcı',isF=dev==='Filtre / Hava Motoru';
+   const eh=$('#eHeater'),eh2=$('#eHours');
+   if(eh)eh.style.display=isH?'':'none';
+   if(eh2)eh2.style.display=isH?'none':'';
+   if(isF&&form.hours&&!form._fSet){form.hours.value='24';form._fSet=true;}
+   if(!isF)form._fSet=false;
+   if(!watt){$('#answer').innerHTML=note('Cihazın Watt değerini gir.',true);return}
+   let hrs=number(v.hours)||8,extraNote='';
+   if(isH){
+    const diff=Math.max(0,(number(v.targetT)||25)-(number(v.roomT)||20));
+    const duty=diff===0?0.05:Math.min(0.85,diff*0.065);
+    hrs=Math.round(24*duty*10)/10;
+    extraNote=`Oda–su farkı ${decimalTR(diff)} °C → termostat günde tahmini ${decimalTR(hrs)} saat (%${Math.round(duty*100)}) devrede kalır.`;
+   }
+   const dayKwh=(watt*hrs)/1000,monKwh=dayKwh*30,monTL=monKwh*price,yrTL=monTL*12;
+   $('#answer').innerHTML=`<hr>${desc('Tahmini aylık maliyet')}<b class="large">${decimalTR(monTL)} TL / ay</b>${facts([['Cihaz',dev+' ('+watt+' W)'],['Günlük çalışma',decimalTR(hrs)+' saat/gün'],['Günlük tüketim',decimalTR(dayKwh)+' kWh'],['Aylık tüketim',decimalTR(monKwh)+' kWh'],['Yıllık maliyet','~'+decimalTR(yrTL)+' TL']])}`+(extraNote?note(extraNote):'');
   }
  }
  form.oninput=update;update();
