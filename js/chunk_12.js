@@ -1002,15 +1002,33 @@ pages.sim=()=>{
     }
    }
 
-   // Sakin, doğal hızda gerçekçi gölgeli canlı ve bitki çizimleri
+   // Türe özel, anında tanınan gerçekçi 3B canlı, bitki ve mercan çizimleri
    let gIdx=0;
    getChosen().forEach(({sp,qty})=>{
     const n=Math.min(8,Math.max(1,qty));
+    const nm=(sp.name+' '+(sp.latin||'')+' '+(sp.group||'')).toLowerCase();
+    const isCoral=/mercan|coral|anemon|polip|zoa|euphyllia|acropora|montipora|torch|hammer|leather|xenia|mushroom/i.test(nm);
     for(let c=0;c<n;c++){
      const idx=gIdx++;
      const ang=idx*2.35,rad=0.22+((idx%3)*0.08);
-     if(sp.section==='plants'){
+     if(isCoral){
+      // Canlı Mercan (kaya/taban üzerinde sallanan renkli polipler)
+      const bx=Math.cos(ang)*rad*W,bz=Math.sin(ang)*rad*D;
+      const [px,py,pz,ps]=proj(bx,floorY+0.06,bz);
+      const col=['#f472b6','#fb7185','#a78bfa','#34d399','#fbbf24','#38bdf8'][idx%6];
+      drawables.push({z:pz,fn:()=>{
+       ctx.fillStyle='#475569';ctx.beginPath();ctx.ellipse(px,py+4*ps,10*ps,4.5*ps,0,0,Math.PI*2);ctx.fill();
+       for(let k=-3;k<=3;k++){
+        const a=-Math.PI/2+k*0.28+Math.sin(frame*0.04+idx+k)*0.08;
+        const len=(10+(k%2?3:0))*ps;
+        ctx.strokeStyle=col;ctx.lineWidth=2.6*ps;ctx.lineCap='round';
+        ctx.beginPath();ctx.moveTo(px+k*1.5*ps,py+1*ps);ctx.lineTo(px+Math.cos(a)*len,py+Math.sin(a)*len);ctx.stroke();
+        ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(px+Math.cos(a)*len,py+Math.sin(a)*len,1.5*ps,0,Math.PI*2);ctx.fill();
+       }
+      }});
+     }else if(sp.section==='plants'){
       const bx=Math.cos(ang)*rad*W,bz=Math.sin(ang)*rad*D,sway=Math.sin(frame*0.022+idx)*0.03;
+      const isRed=/rotala|ludwigia|alternanthera|red|kırmızı/i.test(nm);
       if(sp.group==='Yüzenler'&&curWtr>0.1){
        const [px,py,pz,ps]=proj(bx+sway,waterTop,bz);
        drawables.push({z:pz,fn:()=>{
@@ -1033,80 +1051,157 @@ pages.sim=()=>{
        const p0=proj(bx,floorY,bz),p1=proj(bx+sway*0.5,floorY+H*0.24,bz),p2=proj(bx+sway,floorY+H*0.46,bz);
        drawables.push({z:p1[2],fn:()=>{
         const ps=p1[3];
-        ctx.strokeStyle='#2a823c';ctx.lineWidth=2.4*ps;ctx.beginPath();ctx.moveTo(p0[0],p0[1]);ctx.quadraticCurveTo(p1[0]+3*ps,p1[1],p2[0],p2[1]);ctx.stroke();
+        ctx.strokeStyle=isRed?'#991b1b':'#2a823c';ctx.lineWidth=2.4*ps;ctx.beginPath();ctx.moveTo(p0[0],p0[1]);ctx.quadraticCurveTo(p1[0]+3*ps,p1[1],p2[0],p2[1]);ctx.stroke();
         for(let step=1;step<=4;step++){
          const t=step/4,lx=p0[0]*(1-t)+p2[0]*t,ly=p0[1]*(1-t)+p2[1]*t;
-         ctx.fillStyle=step%2?'#44ba5a':'#62d974';
+         ctx.fillStyle=isRed?(step%2?'#dc2626':'#ef4444'):(step%2?'#44ba5a':'#62d974');
          ctx.beginPath();ctx.ellipse(lx-5.5*ps,ly,6*ps,2.5*ps,-0.45,0,Math.PI*2);ctx.fill();
          ctx.beginPath();ctx.ellipse(lx+5.5*ps,ly,6*ps,2.5*ps,0.45,0,Math.PI*2);ctx.fill();
         }
        }});
       }
      }else if(sp.section?.startsWith('fish')){
-      // Sakin, doğal yüzme hızı (0.006)
+      const isBottom=/çöpçü|cory|vatoz|pleco|ancistrus|otocinclus|loach|botia|kuhli/i.test(nm);
+      const isBetta=/beta|betta/i.test(nm);
+      const isGuppy=/lepistes|guppy|poecilia reticulata/i.test(nm);
+      const isRasbora=/rasbora|hengeli|espei|trigonostigma/i.test(nm);
+      const isNeon=/neon|kardinal|paracheirodon/i.test(nm);
+      const isRummy=/kırmızı burun|rummy|rhodostomus|bleheri/i.test(nm);
+      const isClown=/palyaço|nemo|ocellaris|amphiprion/i.test(nm);
+      const isDiscus=/diskus|discus|melek|angelfish|pterophyllum/i.test(nm);
+
       const t0=frame*0.0065+idx*1.65,fx=Math.sin(t0)*0.34*W,fz=Math.cos(t0*0.85+idx)*0.34*D;
       const dir=Math.cos(t0)>=0?1:-1;
-      const fy=floorY+H*(0.16+(idx%4)*0.15)*Math.max(0.25,curWtr-subFrac);
+      const fy=isBottom?(floorY+0.05):(floorY+H*(0.18+(idx%4)*0.15)*Math.max(0.25,curWtr-subFrac));
       const [px,py,pz,ps]=proj(fx,fy,fz);
-      const wag=Math.sin(frame*0.10+idx)*3.2*ps;
-      const col=['#f2742c','#38b6ff','#f7ca3e','#e84855','#a966ff','#2dd4bf'][idx%6];
+      const wag=Math.sin(frame*0.10+idx)*3*ps;
+
       drawables.push({z:pz,fn:()=>{
-       ctx.fillStyle=col;ctx.beginPath();
-       ctx.moveTo(px+dir*12*ps,py);
-       ctx.quadraticCurveTo(px+dir*4*ps,py-7*ps,px-dir*8*ps,py-2*ps);
-       ctx.lineTo(px-dir*16*ps,py-6*ps+wag);
-       ctx.quadraticCurveTo(px-dir*12.5*ps,py+wag*0.4,px-dir*16*ps,py+6*ps+wag);
-       ctx.lineTo(px-dir*8*ps,py+2*ps);
-       ctx.quadraticCurveTo(px+dir*4*ps,py+7*ps,px+dir*12*ps,py);
-       ctx.closePath();ctx.fill();
-       // Yarı saydam sırt & alt yüzgeç, solungaç ve göz
-       ctx.fillStyle='rgba(255,255,255,0.28)';
-       ctx.beginPath();ctx.moveTo(px+dir*3*ps,py-4.8*ps);ctx.quadraticCurveTo(px-dir*3*ps,py-9.5*ps,px-dir*6.5*ps,py-3*ps);ctx.closePath();ctx.fill();
-       ctx.beginPath();ctx.moveTo(px+dir*1*ps,py+4.2*ps);ctx.lineTo(px-dir*3*ps,py+8*ps);ctx.lineTo(px-dir*4*ps,py+3.5*ps);ctx.closePath();ctx.fill();
-       ctx.beginPath();ctx.ellipse(px+dir*1*ps,py-0.8*ps,7*ps,1.5*ps,0,0,Math.PI*2);ctx.fill();
-       ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(px+dir*7*ps,py-1.2*ps,2*ps,0,Math.PI*2);ctx.fill();
-       ctx.fillStyle='#111';ctx.beginPath();ctx.arc(px+dir*7.5*ps,py-1.2*ps,1.1*ps,0,Math.PI*2);ctx.fill();
+       if(isBetta){
+        // Uzun tül kuyruklu ve büyük yüzgeçli Beta
+        const bc=['#2563eb','#dc2626','#7c3aed','#0891b2'][idx%4];
+        ctx.fillStyle=bc;ctx.globalAlpha=0.82;
+        ctx.beginPath();ctx.moveTo(px-dir*6*ps,py);ctx.quadraticCurveTo(px-dir*22*ps,py-14*ps+wag,px-dir*20*ps,py+wag);ctx.quadraticCurveTo(px-dir*22*ps,py+14*ps+wag,px-dir*6*ps,py);ctx.fill();
+        ctx.beginPath();ctx.moveTo(px+dir*2*ps,py-4*ps);ctx.quadraticCurveTo(px-dir*6*ps,py-14*ps,px-dir*10*ps,py-3*ps);ctx.fill();
+        ctx.beginPath();ctx.moveTo(px+dir*2*ps,py+4*ps);ctx.quadraticCurveTo(px-dir*6*ps,py+14*ps,px-dir*10*ps,py+3*ps);ctx.fill();
+        ctx.globalAlpha=1;
+        ctx.beginPath();ctx.ellipse(px+dir*2*ps,py,9*ps,4.2*ps,0,0,Math.PI*2);ctx.fill();
+       }else if(isGuppy){
+        // Renkli yelpaze kuyruklu Lepistes
+        const gc=['#f97316','#38bdf8','#facc15','#ec4899'][idx%4];
+        ctx.fillStyle=gc;
+        ctx.beginPath();ctx.moveTo(px-dir*4*ps,py);ctx.lineTo(px-dir*16*ps,py-8*ps+wag);ctx.quadraticCurveTo(px-dir*18*ps,py+wag,px-dir*16*ps,py+8*ps+wag);ctx.closePath();ctx.fill();
+        ctx.fillStyle='#cbd5e1';ctx.beginPath();ctx.ellipse(px+dir*2*ps,py,7.5*ps,3.4*ps,0,0,Math.PI*2);ctx.fill();
+       }else if(isRasbora){
+        // Hengeli / Harlequin Rasbora (bakır gövde + karakteristik siyah üçgen + turuncu hat)
+        ctx.fillStyle='#fb923c';ctx.beginPath();ctx.moveTo(px+dir*10*ps,py);ctx.quadraticCurveTo(px+dir*2*ps,py-6*ps,px-dir*8*ps,py-1.5*ps);ctx.lineTo(px-dir*14*ps,py-5*ps+wag);ctx.lineTo(px-dir*11*ps,py);ctx.lineTo(px-dir*14*ps,py+5*ps+wag);ctx.lineTo(px-dir*8*ps,py+1.5*ps);ctx.quadraticCurveTo(px+dir*2*ps,py+6*ps,px+dir*10*ps,py);ctx.fill();
+        ctx.fillStyle='#0f172a';ctx.beginPath();ctx.moveTo(px,py-1*ps);ctx.lineTo(px-dir*9*ps,py-2*ps);ctx.lineTo(px-dir*6*ps,py+3*ps);ctx.closePath();ctx.fill();
+       }else if(isNeon){
+        // Neon / Kardinal Tetra (parlak mavi üst + kırmızı alt şerit)
+        ctx.fillStyle='#cbd5e1';ctx.beginPath();ctx.ellipse(px,py,9*ps,3.5*ps,0,0,Math.PI*2);ctx.fill();
+        ctx.strokeStyle='#00e5ff';ctx.lineWidth=2.2*ps;ctx.beginPath();ctx.moveTo(px+dir*7*ps,py-1*ps);ctx.lineTo(px-dir*7*ps,py-1*ps);ctx.stroke();
+        ctx.strokeStyle='#ef4444';ctx.lineWidth=2.2*ps;ctx.beginPath();ctx.moveTo(px+dir*2*ps,py+1.5*ps);ctx.lineTo(px-dir*8*ps,py+1.5*ps);ctx.stroke();
+       }else if(isRummy){
+        // Kırmızı Burun Tetra (gümüş gövde + kırmızı burun + çizgili kuyruk)
+        ctx.fillStyle='#e2e8f0';ctx.beginPath();ctx.moveTo(px-dir*8*ps,py);ctx.lineTo(px-dir*15*ps,py-5*ps+wag);ctx.lineTo(px-dir*12*ps,py);ctx.lineTo(px-dir*15*ps,py+5*ps+wag);ctx.closePath();ctx.fill();
+        ctx.strokeStyle='#0f172a';ctx.lineWidth=1.1*ps;ctx.beginPath();ctx.moveTo(px-dir*9*ps,py);ctx.lineTo(px-dir*14*ps,py-3*ps+wag);ctx.moveTo(px-dir*9*ps,py);ctx.lineTo(px-dir*14*ps,py+3*ps+wag);ctx.stroke();
+        ctx.fillStyle='#cbd5e1';ctx.beginPath();ctx.ellipse(px,py,9*ps,3.8*ps,0,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#ef4444';ctx.beginPath();ctx.arc(px+dir*6.5*ps,py,3.2*ps,0,Math.PI*2);ctx.fill();
+       }else if(isClown){
+        // Nemo / Palyaço Balığı (turuncu + 3 beyaz şerit)
+        ctx.fillStyle='#f97316';ctx.beginPath();ctx.ellipse(px,py,10*ps,5.5*ps,0,0,Math.PI*2);ctx.fill();
+        ctx.beginPath();ctx.arc(px-dir*10*ps,py+wag*0.5,4.2*ps,0,Math.PI*2);ctx.fill();
+        ctx.strokeStyle='#fff';ctx.lineWidth=2.2*ps;ctx.beginPath();ctx.moveTo(px+dir*4*ps,py-4.5*ps);ctx.lineTo(px+dir*4*ps,py+4.5*ps);ctx.moveTo(px-dir*1*ps,py-5*ps);ctx.lineTo(px-dir*1*ps,py+5*ps);ctx.stroke();
+       }else if(isBottom){
+        // Çöpçü / Vatoz (tabanda dolaşan siyah şeritli gövde)
+        ctx.fillStyle='#cbd5e1';ctx.beginPath();ctx.ellipse(px,py,9*ps,4.5*ps,0,0,Math.PI*2);ctx.fill();
+        ctx.strokeStyle='#0f172a';ctx.lineWidth=2.2*ps;ctx.beginPath();ctx.moveTo(px-dir*7*ps,py);ctx.lineTo(px+dir*6*ps,py);ctx.stroke();
+       }else if(isDiscus){
+        // Diskus / Melek Balığı (yüksek yuvarlak/üçgen siluet)
+        ctx.fillStyle=['#38bdf8','#f59e0b','#fb7185'][idx%3];
+        ctx.beginPath();ctx.ellipse(px,py,9*ps,10*ps,0,0,Math.PI*2);ctx.fill();
+       }else{
+        const col=['#f2742c','#38b6ff','#f7ca3e','#e84855','#a966ff','#2dd4bf'][idx%6];
+        ctx.fillStyle=col;ctx.beginPath();
+        ctx.moveTo(px+dir*11*ps,py);ctx.quadraticCurveTo(px+dir*4*ps,py-6.5*ps,px-dir*8*ps,py-2*ps);
+        ctx.lineTo(px-dir*15*ps,py-5.5*ps+wag);ctx.quadraticCurveTo(px-dir*12*ps,py+wag*0.4,px-dir*15*ps,py+5.5*ps+wag);
+        ctx.lineTo(px-dir*8*ps,py+2*ps);ctx.quadraticCurveTo(px+dir*4*ps,py+6.5*ps,px+dir*11*ps,py);ctx.closePath();ctx.fill();
+       }
+       // Göz
+       ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(px+dir*6*ps,py-1.2*ps,1.8*ps,0,Math.PI*2);ctx.fill();
+       ctx.fillStyle='#111';ctx.beginPath();ctx.arc(px+dir*6.4*ps,py-1.2*ps,1*ps,0,Math.PI*2);ctx.fill();
       }});
      }else if(sp.section==='verte'){
-      // Sakin sürüngen/amfibi hareketi
-      const isSnake=/yılan|boa|piton|snake|python/i.test(sp.name+' '+sp.latin);
-      const isFrog=/kurbağa|semender|aksolotl|frog|toad|newt/i.test(sp.name+' '+sp.latin);
+      const isPython=/piton|python|boa/i.test(nm);
+      const isCorn=/mısır|corn|pantherophis|süt yılanı|milk/i.test(nm);
+      const isSnake=isPython||isCorn||/yılan|snake/i.test(nm);
+      const isSkink=/skink|banded|peter/i.test(nm);
+      const isCrested=/tepeli|crested|correlophus|geko|gecko/i.test(nm);
+      const isFrog=/kurbağa|semender|aksolotl|frog|toad|newt/i.test(nm);
       const fx=Math.sin(frame*0.0035+idx*2.1)*0.24*W,fz=Math.cos(frame*0.0035+idx)*0.24*D;
       const hop=isFrog?Math.max(0,Math.sin(frame*0.035+idx)*0.06):0;
       const [px,py,pz,ps]=proj(fx,floorY+0.05+hop,fz);
       drawables.push({z:pz,fn:()=>{
        if(isSnake){
-        ctx.strokeStyle='#c97e38';ctx.lineWidth=4.8*ps;ctx.lineCap='round';ctx.lineJoin='round';
+        ctx.strokeStyle=isCorn?'#ea580c':isPython?'#78350f':'#a16207';
+        ctx.lineWidth=(isPython?6.5:4.2)*ps;ctx.lineCap='round';ctx.lineJoin='round';
         ctx.beginPath();
-        for(let s=0;s<=8;s++){const sx=px+(s-4)*3.6*ps,sy=py+Math.sin(frame*0.05+s*0.8)*3.5*ps;s?ctx.lineTo(sx,sy):ctx.moveTo(sx,sy);}
+        for(let s=0;s<=8;s++){const sx=px+(s-4)*3.8*ps,sy=py+Math.sin(frame*0.05+s*0.8)*3.8*ps;s?ctx.lineTo(sx,sy):ctx.moveTo(sx,sy);}
         ctx.stroke();
-        ctx.fillStyle='#111';ctx.beginPath();ctx.arc(px+14*ps,py+Math.sin(frame*0.05+6.4)*3.5*ps-1*ps,1.1*ps,0,Math.PI*2);ctx.fill();
+        // Desen lekeleri (Mısır yılanı kırmızı eyer / Piton altın leke)
+        ctx.strokeStyle=isCorn?'#fef08a':'#d97706';ctx.lineWidth=2*ps;ctx.setLineDash([3*ps,4*ps]);ctx.stroke();ctx.setLineDash([]);
+        ctx.fillStyle='#111';ctx.beginPath();ctx.arc(px+15*ps,py+Math.sin(frame*0.05+6.4)*3.8*ps-1*ps,1.2*ps,0,Math.PI*2);ctx.fill();
        }else if(isFrog){
-        ctx.fillStyle='#3ea842';ctx.beginPath();ctx.ellipse(px,py,9*ps,5.8*ps,0,0,Math.PI*2);ctx.fill();
-        ctx.fillStyle='#ffe14d';ctx.beginPath();ctx.arc(px+4.5*ps,py-4.5*ps,2.4*ps,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#22c55e';ctx.beginPath();ctx.ellipse(px,py,9*ps,5.8*ps,0,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#ef4444';ctx.beginPath();ctx.arc(px+4.5*ps,py-4.5*ps,2.4*ps,0,Math.PI*2);ctx.fill();
         ctx.fillStyle='#111';ctx.beginPath();ctx.arc(px+5*ps,py-4.5*ps,1.1*ps,0,Math.PI*2);ctx.fill();
+       }else if(isSkink){
+        // Peter's Banded Skink (krem gövde + koyu kahve enine bantlar!)
+        ctx.fillStyle='#e7d3b0';ctx.beginPath();ctx.ellipse(px,py,12*ps,4.2*ps,0,0,Math.PI*2);ctx.fill();
+        ctx.strokeStyle='#451a03';ctx.lineWidth=2.2*ps;
+        for(let b=-8;b<=6;b+=4.5){ctx.beginPath();ctx.moveTo(px+b*ps,py-3.8*ps);ctx.lineTo(px+b*ps,py+3.8*ps);ctx.stroke();}
+        ctx.fillStyle='#111';ctx.beginPath();ctx.arc(px+10*ps,py-1*ps,1.2*ps,0,Math.PI*2);ctx.fill();
        }else{
-        // Geko / Kertenkele (kuyruk + 4 bacak + benekli gövde + iri gözlü kafa)
-        ctx.fillStyle='#d9913b';ctx.strokeStyle='#b87324';ctx.lineCap='round';
-        ctx.lineWidth=3*ps;ctx.beginPath();ctx.moveTo(px-7*ps,py);ctx.quadraticCurveTo(px-16*ps,py-3*ps+Math.sin(frame*0.03)*2.5,px-22*ps,py+2*ps);ctx.stroke();
+        // Tepeli Geko / Kertenkele (altın-turuncu gövde, uzun kuyruk, 4 bacak, kirpikli baş)
+        ctx.fillStyle=isCrested?'#f59e0b':'#65a30d';ctx.strokeStyle=isCrested?'#b45309':'#3f6212';ctx.lineCap='round';
+        ctx.lineWidth=2.8*ps;ctx.beginPath();ctx.moveTo(px-7*ps,py);ctx.quadraticCurveTo(px-16*ps,py-3*ps+Math.sin(frame*0.03)*2.5,px-22*ps,py+2*ps);ctx.stroke();
         ctx.lineWidth=2*ps;ctx.beginPath();ctx.moveTo(px-3*ps,py+3*ps);ctx.lineTo(px-6*ps,py+7*ps);ctx.moveTo(px+4*ps,py+3*ps);ctx.lineTo(px+7*ps,py+7*ps);ctx.stroke();
         ctx.beginPath();ctx.ellipse(px,py,10.5*ps,4.5*ps,0,0,Math.PI*2);ctx.fill();
         ctx.beginPath();ctx.ellipse(px+10.5*ps,py-1*ps,5.5*ps,3.8*ps,0,0,Math.PI*2);ctx.fill();
-        ctx.fillStyle='#fde047';ctx.beginPath();ctx.arc(px+12*ps,py-2*ps,1.8*ps,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#fde047';ctx.beginPath();ctx.arc(px+12*ps,py-2*ps,1.9*ps,0,Math.PI*2);ctx.fill();
         ctx.fillStyle='#111';ctx.beginPath();ctx.arc(px+12.3*ps,py-2*ps,0.9*ps,0,Math.PI*2);ctx.fill();
        }
       }});
      }else{
-      // Sakin karides / salyangoz / karınca
-      const isAnt=sp.section==='ants',isSnail=/salyangoz|nerit|ramshorn|elma|tavşan/i.test(sp.name);
-      const isShrimp=/karides|shrimp|neocaridina|caridina|amano|kerevit/i.test(sp.name+' '+sp.latin);
+      // Eklembacaklı, İzopod, Karınca, Karides, Salyangoz
+      const isAnt=sp.section==='ants';
+      const isSpider=/örümcek|tarantula|spider|jumping|phidippus|brachypelma/i.test(nm);
+      const isScorpion=/akrep|scorpion|heterometrus|pandinus/i.test(nm);
+      const isIsopod=/izopod|isopod|armadillidium|porcellio|cubaris/i.test(nm);
+      const isSnail=/salyangoz|nerit|ramshorn|elma|tavşan/i.test(nm);
+      const isShrimp=/karides|shrimp|neocaridina|caridina|amano|kerevit/i.test(nm);
       const spd=isAnt?0.015:isSnail?0.0022:0.0055;
       const fx=Math.sin(frame*spd+idx*2.4)*0.34*W,fz=Math.cos(frame*spd*1.15+idx)*0.34*D;
       const [px,py,pz,ps]=proj(fx,floorY+0.03,fz);
       drawables.push({z:pz,fn:()=>{
        if(isAnt){
-        ctx.fillStyle='#8c2d19';
-        ctx.beginPath();ctx.arc(px-3.5*ps,py,2*ps,0,Math.PI*2);ctx.arc(px,py,1.6*ps,0,Math.PI*2);ctx.arc(px+3.2*ps,py,1.8*ps,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#7c2d12';
+        ctx.beginPath();ctx.arc(px-3.5*ps,py,2*ps,0,Math.PI*2);ctx.arc(px,py,1.5*ps,0,Math.PI*2);ctx.arc(px+3.2*ps,py,1.8*ps,0,Math.PI*2);ctx.fill();
+       }else if(isSpider){
+        // 8 bacaklı Tarantula / Örümcek
+        ctx.strokeStyle='#27272a';ctx.lineWidth=1.4*ps;
+        for(let l=-1.5;l<=1.5;l+=1){ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+l*5*ps,py-7*ps);ctx.moveTo(px,py);ctx.lineTo(px+l*5*ps,py+7*ps);ctx.stroke();}
+        ctx.fillStyle='#3f3f46';ctx.beginPath();ctx.arc(px-3*ps,py,4.5*ps,0,Math.PI*2);ctx.arc(px+3.5*ps,py,3*ps,0,Math.PI*2);ctx.fill();
+       }else if(isScorpion){
+        // Kıvrık kuyruklu Akrep
+        ctx.fillStyle='#18181b';ctx.strokeStyle='#18181b';ctx.lineWidth=2.5*ps;
+        ctx.beginPath();ctx.ellipse(px,py,7*ps,3.5*ps,0,0,Math.PI*2);ctx.fill();
+        ctx.beginPath();ctx.moveTo(px-6*ps,py);ctx.quadraticCurveTo(px-13*ps,py-8*ps,px-6*ps,py-11*ps);ctx.stroke();
+       }else if(isIsopod){
+        // Çok segmentli İzopod
+        ctx.fillStyle='#64748b';ctx.beginPath();ctx.ellipse(px,py,6.5*ps,3.5*ps,0,0,Math.PI*2);ctx.fill();
+        ctx.strokeStyle='#cbd5e1';ctx.lineWidth=1*ps;
+        for(let s=-4;s<=4;s+=2.5){ctx.beginPath();ctx.moveTo(px+s*ps,py-3*ps);ctx.lineTo(px+s*ps,py+3*ps);ctx.stroke();}
        }else if(isSnail){
         ctx.fillStyle='#c99b52';ctx.beginPath();ctx.ellipse(px,py+2*ps,6.8*ps,2.4*ps,0,0,Math.PI*2);ctx.fill();
         ctx.fillStyle='#8c5a2b';ctx.beginPath();ctx.arc(px-1*ps,py-2*ps,5*ps,0,Math.PI*2);ctx.fill();
