@@ -97,9 +97,12 @@ function setPage(t,body,active=0,tools='',extra='',root=false){
  nav.innerHTML=['House','BookOpen','Plus','CalendarDays','User'].map((ic,i)=>button('root:'+i,`<span>${svg(ic)}</span>${['Yaşam<br>Alanlarım','Ansiklopedi','','Araçlar','Profil'][i]}`,i===2?'add':active===i?'active':'',['Yaşam Alanlarım','Ansiklopedi','Ekle','Araçlar','Profil'][i])).join('');
  document.title=t+' · Vivaryum';
 }
-function go(name,...args){modal.close();stackNav.push({...scene,scroll:main.scrollTop});scene={name,args};render()}
-function root(i){modal.close(); stackNav=[];scene={name:['home','books','add','tools','profile'][+i],args:[]};render()}
+function _pushHist(){try{history.pushState({ex:1},'')}catch{}}
+function go(name,...args){modal.close();stackNav.push({...scene,scroll:main.scrollTop});scene={name,args};_pushHist();render()}
+function root(i){modal.close(); stackNav=[];scene={name:['home','books','add','tools','profile'][+i],args:[]};if(+i!==0)_pushHist();render()}
 function back(){if(modal.open){modal.close();return true}if(!stackNav.length){if(scene.name==='home')return false;root(0);return true}scene=stackNav.pop();render();main.scrollTop=scene.scroll||0;return true}
+_pushHist();
+window.addEventListener('popstate',()=>{if(back())_pushHist();});
 window.vivaryumBack=back;
 const tabTitles=['Mevcut','Planlanan','Kültürler'];
 const quickTypes=['Gözlem','Ölçüm','Bakım','Hatırlatıcı','Canlı','Ekipman','Gider'];
