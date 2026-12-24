@@ -1320,6 +1320,50 @@ for(let i=0;i<habitats.length;i++){
  guideData['setup'+i]=[habitats[i]+' · Kurulum',i===6?'spring':'hab'+i,['Boyut ve konumu kaydet','Ekipman ve malzemeleri listele','Canlı listesini kontrol et','Başlangıç fotoğrafı ekle']];
  guideData['care'+i]=[habitats[i]+' · Rutin bakım',i===6?'spring':'hab'+i,routines[i]];
 }
+const articlesBooklet={
+ aqua:{title:'Sıfırdan Akvaryum Kurulumu Kitapçığı',sub:'Yer seçimi · Taban · Döngü · İlk canlılar',img:'hab0',sections:[
+  ['1. Konum ve Zemin Hazırlığı','Akvaryumu doğrudan güneş ışığı almayan, kalorifer/klima akımından uzak ve düz, sağlam bir mobilyaya yerleştir. Tankın altına mutlaka ince bir köpük/mat koyarak camdaki gerilimi dengele.'],
+  ['2. Taban ve Hardscape (Kaya & Kök)','Bitkili kurulumda aktif toprak (aquasoil) veya gübreli taban + üstüne 3–5 cm nötr kum kullan. Kaya ve kökleri su doldurmadan önce yerleştir; kireç salınımı şüphesi olan kayaları sirke testiyle kontrol et.'],
+  ['3. Su Doldurma ve Ekipman','Tabanı bozmamak için kumun üzerine bir tabak veya poşet koyup kloru giderilmiş suyu yavaşça dök. Filtre ve ısıtıcıyı çalıştır (ısıtıcıyı fişe takmadan önce 15 dk su içinde beklet).'],
+  ['4. Azot Döngüsü (En Kritik Aşama)','İlk gün hemen balık ekleme! Faydalı bakterilerin oluşması için 2–4 hafta bakteri kültürü + çok az yemleme (hayalet yemleme) ile döngüyü başlat. Amonyak = 0 ve Nitrit = 0 ölçülmeden canlı girişi yapma.'],
+  ['5. İlk Canlılar ve Rutin Bakım','Canlıları tek seferde değil, haftalık küçük gruplar halinde damlatma yöntemiyle alıştırarak ekle. Haftada %20–30 su değişimi yap; filtre süngerini ASLA musluk suyunda değil, tanktan çektiğin suda hafifçe sık.']
+ ]},
+ planted:{title:'Bitkili Akvaryum ve Aquascaping Rehberi',sub:'Işık · CO₂ · Gübre üçgeni ve alg dengesi',img:'leaf',sections:[
+  ['1. Low-Tech mi, High-Tech mi?','Low-Tech (CO₂’siz): Anubias, Java Fern, Bucephalandra, Cryptocoryne, Moss ve Vallisneria gibi dayanıklı bitkilerle düşük bakım. High-Tech (Basınçlı CO₂): Monte Carlo halısı, Rotala Blood Red gibi kırmızı ve hızlı büyüyen bitkiler için güçlü ışık + düzenli gübre gerekir.'],
+  ['2. Işık – CO₂ – Gübre Dengesi','Alglerin bir numaralı sebebi bu üçlünün dengesizliğidir. Çok güçlü ışık verip CO₂ veya gübre vermezsen bitkiler durur, algler patlar. Yeni kurulumda ışığı günde 6 saatle başlatıp haftalar içinde 7–8 saate çıkar.'],
+  ['3. Dikim Kuralları','Rizomlu bitkileri (Anubias, Bucephalandra, Microsorum) ASLA kuma gömme — rizomu çürür; kaya veya köke ip/jel yapıştırıcıyla sabitle. Gövdeli bitkileri (Rotala, Ludwigia) cımbızla 3–4 cm derinliğe dik.'],
+  ['4. Budama ve Temizlik Ekibi','Gövdeli bitkileri uzadıkça ortadan budayıp üst parçayı tekrar dikerek gür orman görünümü elde edersin. Amano karidesi, Nerite salyangozu ve Otocinclus bitkili tankın en iyi doğal temizlik ekibidir.']
+ ]},
+ bioactive:{title:'Biyoaktif Teraryum & Vivaryum Kitapçığı',sub:'Drenaj · Substrat · Temizlik ekibi · Nem',img:'hab1',sections:[
+  ['1. Drenaj Katmanı (Sahte Taban)','En alta 3–5 cm kil bilyesi (LECA) veya lav kırığı koy. Fazla su burada toplanır ve toprağın çamurlaşmasını/çürümesini engeller.'],
+  ['2. Ayırıcı Tül ve Biyoaktif Substrat','Drenajın üstüne sineklik tülü ser ki toprak aşağı karışmasın. Üstüne ABG karışımı (hindistan cevizi torfu, ağaç kabuğu, sphagnum yosunu, aktif kömür) ve üst katmana kuru yaprak döküntüsü ekle.'],
+  ['3. Temizlik Ekibi (Clean-Up Crew)','Springtail (Sıçrar kuyruk) ve İzopodlar teraryumun görünmez kahramanlarıdır: küfü, dışkıyı ve çürüyen yaprakları yiyerek toprağı sürekli canlı ve kokusuz tutarlar.'],
+  ['4. Sıcaklık ve Nem Gradyanı','Teraryumun bir tarafı sıcak (basking), diğer tarafı serin olmalı; böylece sürüngen/amfibi kendi vücut ısısını seçebilir. Isıtıcı ve UVB lambaları mutlaka termostat/zamanlayıcıyla kontrol et.']
+ ]},
+ paludarium:{title:'Paludaryum & Jararyum (Kapalı Ekosistem)',sub:'Su–kara geçişi · Kavanoz dengesi',img:'hab3',sections:[
+  ['1. Su ve Kara Dengesi','Paludaryumda su bölümü ile kara bölümü arasında kayalar, kökler veya sünger bariyerle sağlam bir geçiş kur. Su altında kalan kök ve taşların kara tarafında yosun (Fissidens, Java Moss) harika tutunur.'],
+  ['2. Kavanoz (Jararyum) Kurulumu','Filtresiz kavanoz ekosistemlerinde başarı sırrı bol bitki ve çok düşük canlı yüküdür. Küçük kavanozlara balık koyma; salyangoz, karides veya sadece bitki + mikro yaşam (su piresi, siklops) tercih et.'],
+  ['3. Işık ve Buharlaşma','Kavanozu direkt güneşin yakıcı sıcağına koyma (su haşlanır ve yeşil su patlar). Dolaylı gün ışığı veya küçük bir LED lamba ile günde 6–8 saat aydınlatma idealdir.']
+ ]},
+ ant:{title:'Formikaryum ve Karınca Kolonisi Rehberi',sub:'Test tüpü · İlk işçiler · Outworld · Diapoz',img:'hab5',sections:[
+  ['1. Test Tüpü Kurulumu','Yeni kraliçe karıncayı asla büyük formikaryuma koyma! Su + sıkı pamuk + yaşam alanı + hava alan pamuk şeklinde hazırlanan test tüpünde karanlık ve titreşimsiz bir yerde beklet.'],
+  ['2. Claustral Dönem ve İlk İşçiler','Çoğu türün kraliçesi ilk işçiler çıkana kadar (4–8 hafta) hiç yem istemez; kendi kanat kaslarını eriterek yavrularını besler. Haftada 1 kereden fazla kontrol etme, stres yumurtalarını yemesine yol açar.'],
+  ['3. Outworld ve Beslenme','İşçi sayısı 15–20’yi geçince tüpü küçük bir outworld’e bağla. Karbonhidrat (şekerli su/ballı su) enerji verir, protein (meyve sineği, un kurdu, dubia) ise larvaların büyümesi için şarttır.'],
+  ['4. Kış Uykusu (Diapoz)','Ilıman iklim türleri (Lasius, Messor, Camponotus vb.) sonbahar–kış döneminde 2–4 ay 5–12 °C serinlikte dinlenmeye ihtiyaç duyar; bu koloninin ömrünü ve verimini korur.']
+ ]},
+ water101:{title:'Su Kimyası 101: pH, GH, KH ve Azot',sub:'Her hobicinin bilmesi gereken temel değerler',img:'hab2',sections:[
+  ['Amonyak (NH₃) ve Nitrit (NO₂)','İkisi de canlılar için zehirlidir ve oturmuş bir tankta her zaman 0 ppm olmalıdır. Artış görürsen hemen su değişimi yap ve yemlemeyi kes.'],
+  ['Nitrat (NO₃)','Azot döngüsünün son ürünüdür. Bitkiler tarafından tüketilir; çoğu tatlı su tankında 5–25 ppm arası güvenlidir. 40+ ppm üzerine çıkarsa su değişimi gerekir.'],
+  ['pH (Asitlik / Bazlık)','7.0 nötrdür; altı asidik (Amazon/karides), üstü baziktir (Malawi/Tanganyika/deniz). Değerin kendisinden çok SABİT kalması önemlidir; ani pH dalgalanması canlıları şoka sokar.'],
+  ['GH ve KH (Sertlik)','GH suda çözünmüş kalsiyum/magnezyum miktarıdır (özellikle karideslerin kabuk değişimi için kritiktir). KH ise pH’ın ani düşmesini engelleyen karbonat tamponudur.']
+ ]}
+};
+pages.article=key=>{
+ const a=articlesBooklet[key];if(!a)return go('habitatGuides');
+ const body=pic(a.img,'hero')+
+  a.sections.map(([h,p])=>block(`<b style="display:block;font-size:.98rem;margin-bottom:6px;color:var(--accent,#34d399)">${esc(h)}</b><p style="margin:0;font-size:.88rem;line-height:1.55">${esc(p)}</p>`)).join('');
+ setPage(a.title,body,1);
+};
 pages.habitatGuides=()=>setPage('Kurulum ve alan bakımı',
  `<div class="grid">${habitats.slice(0,6).map((v,i)=>button('go:guideMenu:'+i,pic('hab'+i)+`<div class="title">${v}</div>`,'cover card')).join('')}</div>`+
  title('Pratik hobi kılavuzları')+stack(
@@ -1329,6 +1373,9 @@ pages.habitatGuides=()=>setPage('Kurulum ve alan bakımı',
   row('go:guide:planted','Bitkili tankta ışık, CO₂ ve gübre','Leaf','Işık süresi, gübreleme ve alg dengesi')+
   row('go:guide:bioactive','Biyoaktif teraryum kurulumu','Sprout','Drenaj, temizlik ekibi ve nem dengesi')+
   row('go:guide:anttube','Karınca tüp kurulumu ve diapoz','Bug','Test tüpü, claustral dönem ve kış uykusu')
+ )+
+ title('Kurulum ve Bakım Kitapçığı (Makaleler)')+stack(
+  Object.entries(articlesBooklet).map(([k,a])=>row('go:article:'+k,a.title,'BookOpen',a.sub)).join('')
  )+
  title('Diğer rehberler')+stack(row('go:guideMenu:6','Canlı yem kültürleri','Bug')+row('go:guide:decor','Dekor malzemeleri','Trees')),1);
 pages.guideMenu=i=>setPage(habitats[i]+' rehberleri',thumb('go:guide:setup'+i,guideData['setup'+i][1],'Kurulum')+
