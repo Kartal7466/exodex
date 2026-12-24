@@ -610,14 +610,31 @@ pages.sim=()=>{
  const t=current()||{width:27,depth:27,height:27,water:0,type:0,stock:[]};
  const simState=scene.simState||(scene.simState={
   habType:t.type??0,water:t.water??0,w:number(t.width)||27,d:number(t.depth)||27,h:number(t.height)||27,
-  waterLvl:(t.water===3||[1,2,6].includes(t.type))?0:0.85,
-  sub:(t.water===3||[1,2,6].includes(t.type))?'Torf / Toprak':'Aktif toprak',subH:4,
+  waterLvl:(t.water===3||[1,2,5].includes(t.type))?0:(t.type===3?0.35:0.85),
+  sub:(t.water===3||[1,2,5].includes(t.type))?'Torf / Toprak':'Aktif toprak',subH:4,
   decor:'Kaya + Kök',autoSpin:false,
   species:(t.stock||[]).filter(a=>a.id).map(a=>({id:a.id,qty:Math.max(1,+a.count||1)})),
-  yaw:-0.58,pitch:0.34
+  yaw:-0.58,pitch:0.36
  });
  if(!simState.species){simState.species=(simState.speciesIds||[]).map(id=>({id,qty:1}));}
- const subColors={'Yok':null,'Aktif toprak':'#3b2b20','Silis kum':'#d8c7a3','Dere kumu':'#9b896f','Siyah bazalt':'#272a2e','Torf / Toprak':'#4a3525','Çöl kumu':'#d9b37c'};
+
+ // Yaşam alanı türüne göre ortam, taban, dekor ve su doluluğu kuralları
+ const isLandHab=[1,2,5].includes(simState.habType);
+ const isAquaHab=simState.habType===0;
+ const isPaludHab=[3,4].includes(simState.habType);
+ if(isLandHab){simState.water=3;simState.waterLvl=0;}
+ else if(isAquaHab&&simState.water===3){simState.water=0;simState.waterLvl=0.85;}
+
+ const aquaSubs={'Aktif toprak':'#3b2b20','Silis kum':'#d8c7a3','Dere kumu':'#9b896f','Siyah bazalt':'#272a2e','Mercan kumu':'#ece4d4','Yok':null};
+ const landSubs={'Torf / Toprak':'#4a3525','Hindistan cevizi torfu':'#5c3d24','Orman tabanı':'#3d3322','Çöl kumu':'#d9b37c','Alçı / Ytong':'#d5d8dc','Yok':null};
+ const activeSubs=isLandHab?landSubs:(isAquaHab?aquaSubs:{...aquaSubs,...landSubs});
+ if(!(simState.sub in activeSubs))simState.sub=Object.keys(activeSubs)[0];
+ const subColors={...aquaSubs,...landSubs};
+
+ const waterOpts=isLandHab?[[3,'Karasal']]:isAquaHab?[[0,'Tatlı su'],[1,'Tuzlu su'],[2,'Acı su']]:[[0,'Tatlı su'],[2,'Acı su'],[3,'Karasal']];
+ const decorOpts=isLandHab?['Kaya + Kök / Dal','Sadece Dal / Kabuk','Sadece Kaya / Mağara','Yok']:['Kaya + Kök','Sadece Kaya','Sadece Kök','Yok'];
+ if(!decorOpts.includes(simState.decor))simState.decor=decorOpts[0];
+
  const getChosen=()=>simState.species.map(e=>({sp:item(e.id),qty:e.qty})).filter(x=>x.sp);
 
  function analyzeSetup(gross){
@@ -641,7 +658,7 @@ pages.sim=()=>{
     const isFloat=sp.group==='Yüzenler';
     if(isEpi)cautions.push(`Dikim kuralı (${sp.name}): Rizomlu/epifit bitkidir — kuma gömemezsin! Kaya veya köke sabitle.`);
     else if(isFloat)benefits.push(`Yerleşim (${sp.name}): Su yüzeyinde serbest yüzer, ışığı yumuşatır.`);
-    else benefits.push(`Dikim (${sp.name}): Taban kumuna veya aktif toprağa gömülerek dikilebilir.`);
+    else benefits.push(`Dikim (${sp.name}): Taban malzemesine gömülerek dikilebilir.`);
    }
   }
   for(let i=0;i<entries.length;i++){
@@ -698,16 +715,18 @@ pages.sim=()=>{
   const vEl=$('#simVerdict');if(vEl)vEl.innerHTML=analyzeSetup(gross);
  }
 
+ const waterSelectHtml=`<label>Ortam<select name="water">${waterOpts.map(([val,lbl])=>`<option value="${val}" ${simState.water===val?'selected':''}>${lbl}</option>`).join('')}</select></label>`;
+
  setPage('3D Kurulum Simülasyonu',contextPicker()+
   `<div class="card" style="padding:10px;margin-bottom:12px"><canvas id="sim3d" width="480" height="300" style="width:100%;height:auto;border-radius:12px;background:radial-gradient(circle at 30% 15%,#163228,#07110d);touch-action:none;cursor:grab"></canvas>`+
   `<div class="chips" style="margin-top:8px">${[['iso','Sol Üst 3D'],['front','Önden'],['top','Üstten'],['auto',simState.autoSpin?'Durdur':'Otomatik döndür']].map(([k,l])=>button('simCam:'+k,l,k==='auto'&&simState.autoSpin?'chip on':'chip')).join('')}</div>`+
   `${desc('Parmağınla/fareyle sürükleyerek 3D alanı döndür.')}</div>`+
   block(`<form id="sim">
-   ${duo(select('habType','Yaşam alanı türü',habitats.slice(0,6),simState.habType,true),select('water','Ortam',waters.slice(0,4),simState.water,true))}
+   ${duo(select('habType','1. Yaşam alanı türü',habitats.slice(0,6),simState.habType,true),waterSelectHtml)}
    ${duo(decimal('width','En (cm)',simState.w,'min="10" max="300"'),decimal('depth','Derinlik (cm)',simState.d,'min="10" max="200"'))}
-   ${duo(decimal('height','Yükseklik (cm)',simState.h,'min="10" max="150"'),select('sub','Taban malzemesi',Object.keys(subColors),simState.sub))}
-   ${duo(decimal('subH','Taban yüksekliği (cm)',simState.subH,'min="0" max="25"'),decimal('waterPct','Su doluluğu (%)',Math.round(simState.waterLvl*100),'min="0" max="100"'))}
-   ${select('decor','Dekor / Hardscape',['Kaya + Kök','Sadece Kaya','Sadece Kök / Dal','Yok'],simState.decor||'Kaya + Kök')}
+   ${duo(decimal('height','Yükseklik (cm)',simState.h,'min="10" max="150"'),select('sub','Taban malzemesi',Object.keys(activeSubs),simState.sub))}
+   ${isLandHab?decimal('subH','Taban yüksekliği (cm)',simState.subH,'min="0" max="25"'):duo(decimal('subH','Taban yüksekliği (cm)',simState.subH,'min="0" max="25"'),decimal('waterPct','Su doluluğu (%)',Math.round(simState.waterLvl*100),'min="0" max="100"'))}
+   ${select('decor','Dekor / Hardscape',decorOpts,simState.decor)}
   </form><div id="answer"></div>`)+
   `<h2 class="sec" id="simCount">Simülasyondaki canlılar ve bitkiler</h2>`+
   action('simPickSpecies','Canlı veya bitki ekle','Plus')+
@@ -716,27 +735,47 @@ pages.sim=()=>{
   duo(action('simClear','Listeyi temizle','RotateCcw','secondary'),action('newSim','Plan olarak kaydet','Copy')),3);
 
  handlers.simCam=k=>{
-  if(k==='front'){simState.yaw=0;simState.pitch=0.10;simState.autoSpin=false;}
-  else if(k==='iso'){simState.yaw=-0.58;simState.pitch=0.34;simState.autoSpin=false;}
+  if(k==='front'){simState.yaw=0;simState.pitch=0.14;simState.autoSpin=false;}
+  else if(k==='iso'){simState.yaw=-0.58;simState.pitch=0.36;simState.autoSpin=false;}
   else if(k==='top'){simState.yaw=-0.02;simState.pitch=0.92;simState.autoSpin=false;}
   else if(k==='auto'){simState.autoSpin=!simState.autoSpin;}
  };
+
+ // Seçilen yaşam alanına göre filtrelenmiş Mini Ansiklopedi
  handlers.simPickSpecies=()=>{
-  const pool=species.filter(x=>x.type==='Kayıt'&&!x.hiddenDup);
+  const pool=species.filter(x=>{
+   if(x.type!=='Kayıt'||x.hiddenDup)return false;
+   if(isLandHab){
+    // Teraryum / Vivaryum / Formikaryum -> Balık ASLA çıkmaz!
+    if(x.section.startsWith('fish'))return false;
+    if(simState.habType===5&&!['ants','inv','plants'].includes(x.section))return false;
+    return x.water===3||x.water===4||(x.waterOptions?.includes(3))||x.section==='verte'||x.section==='ants';
+   }
+   if(isAquaHab){
+    // Akvaryum -> Sürüngen ve Karınca çıkmaz; seçilen su tipine uygun canlılar çıkar
+    if(['verte','ants'].includes(x.section))return false;
+    return x.water===simState.water||x.water===4||(x.waterOptions?.includes(simState.water));
+   }
+   return true;
+  });
   let cat='all',q='';
-  const cats=[['all','Tümü'],['fish','Balık'],['plants','Bitki'],['inv','Omurgasız'],['verte','Sürüngen/Amfibi'],['ants','Karınca']];
+  const cats=isLandHab
+   ?(simState.habType===5?[['all','Tümü'],['ants','Karınca'],['inv','Omurgasız'],['plants','Bitki']]:[['all','Tümü'],['verte','Sürüngen/Amfibi'],['inv','Omurgasız'],['ants','Karınca'],['plants','Bitki']])
+   :isAquaHab
+    ?[['all','Tümü'],['fish','Balık'],['plants','Bitki'],['inv','Omurgasız']]
+    :[['all','Tümü'],['fish','Balık'],['plants','Bitki'],['inv','Omurgasız'],['verte','Sürüngen/Amfibi'],['ants','Karınca']];
   const renderList=()=>{
    const nq=normal(q).trim();
    const hits=pool.filter(x=>(cat==='all'||(cat==='fish'?x.section.startsWith('fish'):x.section===cat))&&(!nq||normal(x.name+' '+(x.latin||'')+' '+x.group).includes(nq))).slice(0,30);
-   return hits.length?hits.map(x=>thumb('simAddSp:'+x.id,x.pic,x.name,[x.latin,x.group,waterName(x)].filter(Boolean).join(' · '),true)).join(''):note('Eşleşen tür bulunamadı.');
+   return hits.length?hits.map(x=>thumb('simAddSp:'+x.id,x.pic,x.name,[x.latin,x.group,waterName(x)].filter(Boolean).join(' · '),true)).join(''):note('Bu yaşam alanı için eşleşen tür bulunamadı.');
   };
-  dialog('Mini Ansiklopedi · Canlı / Bitki Ekle',
+  dialog(`Mini Ansiklopedi · ${habitats[simState.habType]}`,
    `<div class="chips" id="simCats" style="margin-bottom:8px">${cats.map(([k,l])=>button('simCat:'+k,l,k==='all'?'chip on':'chip')).join('')}</div>`+
-   '<label class="search">'+svg('Search')+'<input id="simQ" type="search" placeholder="Tür veya grup ara (ör. geko, dal böceği, nemo, anubias)"></label><div id="simList" style="margin-top:10px">'+renderList()+'</div>');
+   '<label class="search">'+svg('Search')+'<input id="simQ" type="search" placeholder="Tür veya grup ara..."></label><div id="simList" style="margin-top:10px">'+renderList()+'</div>');
   handlers.simCat=k=>{cat=k;$('#simList').innerHTML=renderList();};
   const inp=$('#simQ');if(inp)inp.oninput=e=>{q=e.target.value;$('#simList').innerHTML=renderList()};
  };
- // Sayfayı en üste atmadan anında güncelleme (scroll korunur!)
+
  handlers.simAddSp=id=>{
   const ex=simState.species.find(e=>e.id===id);
   if(ex)ex.qty=Math.min(99,ex.qty+1);
@@ -751,40 +790,51 @@ pages.sim=()=>{
  handlers.simRemSp=id=>{simState.species=simState.species.filter(e=>e.id!==id);renderSpeciesSection();};
  handlers.simClear=()=>{simState.species=[];renderSpeciesSection();};
 
- function update(){
+ function update(e){
   const v=Object.fromEntries(new FormData($('#sim')));
-  simState.habType=+v.habType||0;simState.water=+v.water||0;
+  const newHab=+v.habType||0;
+  const habChanged=newHab!==simState.habType;
+  simState.habType=newHab;
+  if(habChanged){
+   if([1,2,5].includes(newHab)){simState.water=3;simState.waterLvl=0;simState.sub='Torf / Toprak';}
+   else if(newHab===0){simState.water=0;simState.waterLvl=0.85;simState.sub='Aktif toprak';}
+   else{simState.water=0;simState.waterLvl=0.35;simState.sub='Aktif toprak';}
+   return render(true);
+  }
+  simState.water=+v.water??simState.water;
   simState.w=Math.max(10,number(v.width)||27);simState.d=Math.max(10,number(v.depth)||27);simState.h=Math.max(10,number(v.height)||27);
-  simState.sub=v.sub||'Aktif toprak';simState.subH=Math.max(0,number(v.subH)||0);
-  simState.decor=v.decor||'Kaya + Kök';
-  simState.waterLvl=simState.water===3?0:Math.max(0,Math.min(1,(number(v.waterPct)??85)/100));
+  simState.sub=v.sub||simState.sub;simState.subH=Math.max(0,number(v.subH)||0);
+  simState.decor=v.decor||simState.decor;
+  if(!isLandHab&&v.waterPct!==undefined)simState.waterLvl=simState.water===3?0:Math.max(0,Math.min(1,(number(v.waterPct)??85)/100));
   const gross=liters(simState.w,simState.d,simState.h);
   $('#answer').innerHTML=gross?facts([['Brüt hacim',decimalTR(gross)+' L'],['Taban malzemesi',decimalTR(liters(simState.w,simState.d,simState.subH)*1.5)+' kg']]):'';
   renderSpeciesSection();
  }
  $('#sim').oninput=update;update();
 
- // Akıcı 60fps 3D Perspektif Motoru (Tek RAF döngüsü, sıfır kasma, gerçekçi tek parça canlılar, alttan görünüm engelli)
+ // Akıcı 60fps 3D Perspektif Motoru (Üstten bakış garantili, sakin doğal hareket, detaylı canlılar)
  if(window._simRaf){cancelAnimationFrame(window._simRaf);window._simRaf=0;}
  const cvs=$('#sim3d');
  const ctx=cvs&&cvs.getContext?cvs.getContext('2d'):null;
  if(ctx){
   let drag=false,lx=0,ly=0,frame=0;
   let curSub=simState.subH,curWtr=simState.waterLvl;
-  const bubbles=Array.from({length:12},(_,i)=>({x:(Math.sin(i*7.3)*0.40),z:(Math.cos(i*4.1)*0.40),y:Math.random(),r:1.2+(i%3)*0.6,spd:0.004+(i%4)*0.0016}));
-  const aquaLight=ctx.createRadialGradient(160,26,8,240,120,220);
-  aquaLight.addColorStop(0,'rgba(140,235,255,0.20)');aquaLight.addColorStop(1,'rgba(0,0,0,0)');
-  const landLight=ctx.createRadialGradient(160,26,8,240,120,220);
-  landLight.addColorStop(0,'rgba(255,214,130,0.22)');landLight.addColorStop(1,'rgba(0,0,0,0)');
+  const bubbles=Array.from({length:10},(_,i)=>({x:(Math.sin(i*7.3)*0.38),z:(Math.cos(i*4.1)*0.38),y:Math.random(),r:1.2+(i%3)*0.5,spd:0.002+(i%3)*0.0008}));
+  const aquaLight=ctx.createRadialGradient(160,24,10,240,120,230);
+  aquaLight.addColorStop(0,'rgba(140,235,255,0.22)');aquaLight.addColorStop(1,'rgba(0,0,0,0)');
+  const landLight=ctx.createRadialGradient(160,24,10,240,120,230);
+  landLight.addColorStop(0,'rgba(255,214,130,0.24)');landLight.addColorStop(1,'rgba(0,0,0,0)');
 
   const down=e=>{drag=true;simState.autoSpin=false;const p=e.touches?e.touches[0]:e;lx=p.clientX;ly=p.clientY;};
-  const move=e=>{if(!drag)return;const p=e.touches?e.touches[0]:e;simState.yaw+=(p.clientX-lx)*0.01;simState.pitch=Math.max(0.08,Math.min(0.95,simState.pitch+(p.clientY-ly)*0.008));lx=p.clientX;ly=p.clientY;};
+  const move=e=>{if(!drag)return;const p=e.touches?e.touches[0]:e;simState.yaw+=(p.clientX-lx)*0.009;simState.pitch=Math.max(0.14,Math.min(0.92,simState.pitch+(p.clientY-ly)*0.007));lx=p.clientX;ly=p.clientY;};
   const up=()=>{drag=false;};
   cvs.onmousedown=down;cvs.ontouchstart=down;cvs.onmousemove=move;cvs.ontouchmove=move;cvs.onmouseup=up;cvs.ontouchend=up;
 
+  // DÜZELTİLDİ: Pozitif pitch artık kamerayı YUKARI kaldırıp üstten aşağı baktırır (alttan görünüm ASLA olmaz!)
   function proj(x,y,z){
    const cy=Math.cos(simState.yaw),sy=Math.sin(simState.yaw),cp=Math.cos(simState.pitch),sp=Math.sin(simState.pitch);
-   const x1=x*cy-z*sy,z1=x*sy+z*cy,y2=y*cp-z1*sp,z2=y*sp+z1*cp;
+   const x1=x*cy-z*sy,z1=x*sy+z*cy;
+   const y2=y*cp+z1*sp,z2=-y*sp+z1*cp;
    const fov=410/(4.1+z2);
    return [240+x1*fov,162-y2*fov,z2,fov/100];
   }
@@ -795,12 +845,12 @@ pages.sim=()=>{
   function draw(){
    if(!document.querySelector('#sim3d')){window._simRaf=0;return;}
    frame++;
-   if(simState.autoSpin)simState.yaw+=0.006;
-   curSub+=(simState.subH-curSub)*0.12;
-   curWtr+=(simState.waterLvl-curWtr)*0.10;
+   if(simState.autoSpin)simState.yaw+=0.003;
+   curSub+=(simState.subH-curSub)*0.10;
+   curWtr+=(simState.waterLvl-curWtr)*0.08;
    ctx.clearRect(0,0,480,300);
 
-   const isLandNow=simState.water===3||[1,2].includes(simState.habType);
+   const isLandNow=simState.water===3||[1,2,5].includes(simState.habType);
    ctx.fillStyle=isLandNow?landLight:aquaLight;ctx.fillRect(0,0,480,300);
 
    const mx=Math.max(simState.w,simState.d,simState.h,1);
@@ -827,10 +877,10 @@ pages.sim=()=>{
     const [rx,ry,rz,rs]=proj(-W*0.22,floorY+0.08,-D*0.12);
     drawables.push({z:rz,fn:()=>{
      ctx.fillStyle='#59626a';ctx.beginPath();ctx.moveTo(rx-22*rs,ry+8*rs);ctx.lineTo(rx-13*rs,ry-14*rs);ctx.lineTo(rx+6*rs,ry-19*rs);ctx.lineTo(rx+23*rs,ry-2*rs);ctx.lineTo(rx+18*rs,ry+10*rs);ctx.closePath();ctx.fill();
-     ctx.fillStyle='rgba(255,255,255,0.13)';ctx.beginPath();ctx.moveTo(rx-13*rs,ry-14*rs);ctx.lineTo(rx+6*rs,ry-19*rs);ctx.lineTo(rx+2*rs,ry-2*rs);ctx.closePath();ctx.fill();
+     ctx.fillStyle='rgba(255,255,255,0.14)';ctx.beginPath();ctx.moveTo(rx-13*rs,ry-14*rs);ctx.lineTo(rx+6*rs,ry-19*rs);ctx.lineTo(rx+2*rs,ry-2*rs);ctx.closePath();ctx.fill();
     }});
    }
-   if(dec.includes('Kök')){
+   if(dec.includes('Kök')||dec.includes('Dal')){
     const p0=proj(W*0.20,floorY,D*0.10),p1=proj(W*0.02,floorY+H*0.36,-D*0.06),p2=proj(-W*0.08,floorY+H*0.50,-D*0.14),p3=proj(W*0.14,floorY+H*0.44,D*0.04);
     drawables.push({z:p1[2],fn:()=>{
      ctx.strokeStyle='#6b4423';ctx.lineCap='round';
@@ -839,17 +889,17 @@ pages.sim=()=>{
     }});
    }
 
-   const waterTop=-hh+H*curWtr+Math.sin(frame*0.045)*0.01;
+   const waterTop=-hh+H*curWtr+Math.sin(frame*0.025)*0.008;
    if(curWtr>0.15){
     for(const b of bubbles){
      b.y+=b.spd;if(b.y>1)b.y=0;
      const by=floorY+(waterTop-floorY)*b.y;
-     const [bx,by2,bz,bs]=proj(b.x*W+Math.sin(frame*0.08+b.y*6)*0.02,by,b.z*D);
-     drawables.push({z:bz,fn:()=>{ctx.strokeStyle='rgba(205,245,255,0.42)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(bx,by2,b.r*bs,0,Math.PI*2);ctx.stroke();}});
+     const [bx,by2,bz,bs]=proj(b.x*W+Math.sin(frame*0.04+b.y*6)*0.015,by,b.z*D);
+     drawables.push({z:bz,fn:()=>{ctx.strokeStyle='rgba(205,245,255,0.40)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(bx,by2,b.r*bs,0,Math.PI*2);ctx.stroke();}});
     }
    }
 
-   // Canlı & bitkileri adetlerine göre (tür başına max 8 görsel birey) tek parça gerçekçi çiz
+   // Sakin, doğal hızda gerçekçi gölgeli canlı ve bitki çizimleri
    let gIdx=0;
    getChosen().forEach(({sp,qty})=>{
     const n=Math.min(8,Math.max(1,qty));
@@ -857,13 +907,13 @@ pages.sim=()=>{
      const idx=gIdx++;
      const ang=idx*2.35,rad=0.22+((idx%3)*0.08);
      if(sp.section==='plants'){
-      const bx=Math.cos(ang)*rad*W,bz=Math.sin(ang)*rad*D,sway=Math.sin(frame*0.05+idx)*0.04;
+      const bx=Math.cos(ang)*rad*W,bz=Math.sin(ang)*rad*D,sway=Math.sin(frame*0.022+idx)*0.03;
       if(sp.group==='Yüzenler'&&curWtr>0.1){
        const [px,py,pz,ps]=proj(bx+sway,waterTop,bz);
        drawables.push({z:pz,fn:()=>{
         ctx.strokeStyle='rgba(175,215,155,0.5)';ctx.lineWidth=1;
         ctx.beginPath();ctx.moveTo(px-3*ps,py);ctx.quadraticCurveTo(px-1*ps,py+10*ps,px-4*ps,py+16*ps);ctx.moveTo(px+3*ps,py);ctx.quadraticCurveTo(px+5*ps,py+9*ps,px+2*ps,py+15*ps);ctx.stroke();
-        ctx.fillStyle='#52c75a';ctx.beginPath();ctx.ellipse(px,py,11*ps,4.8*ps,0,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#4bc455';ctx.beginPath();ctx.ellipse(px,py,11*ps,4.8*ps,0,0,Math.PI*2);ctx.fill();
         ctx.fillStyle='#7de882';ctx.beginPath();ctx.ellipse(px-4*ps,py-1*ps,5.5*ps,2.6*ps,0.2,0,Math.PI*2);ctx.fill();
        }});
       }else if(['Epifitler','Eğreltiler','Yosunlar'].includes(sp.group)){
@@ -871,89 +921,96 @@ pages.sim=()=>{
        drawables.push({z:pz,fn:()=>{
         ctx.fillStyle='#444c52';ctx.beginPath();ctx.ellipse(px,py+3*ps,9*ps,4.5*ps,0,0,Math.PI*2);ctx.fill();
         for(let k=-2;k<=2;k++){
-         const a=-Math.PI/2+k*0.36+Math.sin(frame*0.05+idx+k)*0.05;
-         ctx.fillStyle=k%2?'#297f42':'#3aa359';
-         ctx.beginPath();ctx.ellipse(px+Math.cos(a)*9*ps,py+Math.sin(a)*9*ps,7*ps,3*ps,a,0,Math.PI*2);ctx.fill();
+         const a=-Math.PI/2+k*0.36+Math.sin(frame*0.02+idx+k)*0.03;
+         ctx.fillStyle=k%2?'#22753b':'#349e54';
+         ctx.beginPath();ctx.ellipse(px+Math.cos(a)*9*ps,py+Math.sin(a)*9*ps,7.5*ps,3.2*ps,a,0,Math.PI*2);ctx.fill();
         }
        }});
       }else{
        const p0=proj(bx,floorY,bz),p1=proj(bx+sway*0.5,floorY+H*0.24,bz),p2=proj(bx+sway,floorY+H*0.46,bz);
        drawables.push({z:p1[2],fn:()=>{
         const ps=p1[3];
-        ctx.strokeStyle='#2f8c42';ctx.lineWidth=2.4*ps;ctx.beginPath();ctx.moveTo(p0[0],p0[1]);ctx.quadraticCurveTo(p1[0]+3*ps,p1[1],p2[0],p2[1]);ctx.stroke();
+        ctx.strokeStyle='#2a823c';ctx.lineWidth=2.4*ps;ctx.beginPath();ctx.moveTo(p0[0],p0[1]);ctx.quadraticCurveTo(p1[0]+3*ps,p1[1],p2[0],p2[1]);ctx.stroke();
         for(let step=1;step<=4;step++){
          const t=step/4,lx=p0[0]*(1-t)+p2[0]*t,ly=p0[1]*(1-t)+p2[1]*t;
-         ctx.fillStyle=step%2?'#4cc462':'#66db78';
+         ctx.fillStyle=step%2?'#44ba5a':'#62d974';
          ctx.beginPath();ctx.ellipse(lx-5.5*ps,ly,6*ps,2.5*ps,-0.45,0,Math.PI*2);ctx.fill();
          ctx.beginPath();ctx.ellipse(lx+5.5*ps,ly,6*ps,2.5*ps,0.45,0,Math.PI*2);ctx.fill();
         }
        }});
       }
      }else if(sp.section?.startsWith('fish')){
-      const t0=frame*0.020+idx*1.65,fx=Math.sin(t0)*0.34*W,fz=Math.cos(t0*0.85+idx)*0.34*D;
+      // Sakin, doğal yüzme hızı (0.006)
+      const t0=frame*0.0065+idx*1.65,fx=Math.sin(t0)*0.34*W,fz=Math.cos(t0*0.85+idx)*0.34*D;
       const dir=Math.cos(t0)>=0?1:-1;
       const fy=floorY+H*(0.16+(idx%4)*0.15)*Math.max(0.25,curWtr-subFrac);
       const [px,py,pz,ps]=proj(fx,fy,fz);
-      const wag=Math.sin(frame*0.24+idx)*3.8*ps;
+      const wag=Math.sin(frame*0.10+idx)*3.2*ps;
       const col=['#f2742c','#38b6ff','#f7ca3e','#e84855','#a966ff','#2dd4bf'][idx%6];
       drawables.push({z:pz,fn:()=>{
-       // Tek parça akıcı balık silueti (kuyruk + gövde birleşik)
        ctx.fillStyle=col;ctx.beginPath();
-       ctx.moveTo(px+dir*11*ps,py);
-       ctx.quadraticCurveTo(px+dir*4*ps,py-6.5*ps,px-dir*8*ps,py-1.8*ps);
-       ctx.lineTo(px-dir*15*ps,py-5.5*ps+wag);
-       ctx.quadraticCurveTo(px-dir*12*ps,py+wag*0.4,px-dir*15*ps,py+5.5*ps+wag);
-       ctx.lineTo(px-dir*8*ps,py+1.8*ps);
-       ctx.quadraticCurveTo(px+dir*4*ps,py+6.5*ps,px+dir*11*ps,py);
+       ctx.moveTo(px+dir*12*ps,py);
+       ctx.quadraticCurveTo(px+dir*4*ps,py-7*ps,px-dir*8*ps,py-2*ps);
+       ctx.lineTo(px-dir*16*ps,py-6*ps+wag);
+       ctx.quadraticCurveTo(px-dir*12.5*ps,py+wag*0.4,px-dir*16*ps,py+6*ps+wag);
+       ctx.lineTo(px-dir*8*ps,py+2*ps);
+       ctx.quadraticCurveTo(px+dir*4*ps,py+7*ps,px+dir*12*ps,py);
        ctx.closePath();ctx.fill();
-       // Yarı saydam sırt yüzgeci + parlak yan şerit + göz
-       ctx.fillStyle='rgba(255,255,255,0.26)';
-       ctx.beginPath();ctx.moveTo(px+dir*2*ps,py-4.5*ps);ctx.quadraticCurveTo(px-dir*3*ps,py-9*ps,px-dir*6*ps,py-3*ps);ctx.closePath();ctx.fill();
-       ctx.beginPath();ctx.ellipse(px+dir*1*ps,py-0.5*ps,6.5*ps,1.4*ps,0,0,Math.PI*2);ctx.fill();
-       ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(px+dir*6.5*ps,py-1.2*ps,1.7*ps,0,Math.PI*2);ctx.fill();
-       ctx.fillStyle='#111';ctx.beginPath();ctx.arc(px+dir*7*ps,py-1.2*ps,0.9*ps,0,Math.PI*2);ctx.fill();
+       // Yarı saydam sırt & alt yüzgeç, solungaç ve göz
+       ctx.fillStyle='rgba(255,255,255,0.28)';
+       ctx.beginPath();ctx.moveTo(px+dir*3*ps,py-4.8*ps);ctx.quadraticCurveTo(px-dir*3*ps,py-9.5*ps,px-dir*6.5*ps,py-3*ps);ctx.closePath();ctx.fill();
+       ctx.beginPath();ctx.moveTo(px+dir*1*ps,py+4.2*ps);ctx.lineTo(px-dir*3*ps,py+8*ps);ctx.lineTo(px-dir*4*ps,py+3.5*ps);ctx.closePath();ctx.fill();
+       ctx.beginPath();ctx.ellipse(px+dir*1*ps,py-0.8*ps,7*ps,1.5*ps,0,0,Math.PI*2);ctx.fill();
+       ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(px+dir*7*ps,py-1.2*ps,2*ps,0,Math.PI*2);ctx.fill();
+       ctx.fillStyle='#111';ctx.beginPath();ctx.arc(px+dir*7.5*ps,py-1.2*ps,1.1*ps,0,Math.PI*2);ctx.fill();
       }});
      }else if(sp.section==='verte'){
+      // Sakin sürüngen/amfibi hareketi
       const isSnake=/yılan|boa|piton|snake|python/i.test(sp.name+' '+sp.latin);
       const isFrog=/kurbağa|semender|aksolotl|frog|toad|newt/i.test(sp.name+' '+sp.latin);
-      const fx=Math.sin(frame*0.011+idx*2.1)*0.26*W,fz=Math.cos(frame*0.011+idx)*0.26*D;
-      const hop=isFrog?Math.max(0,Math.sin(frame*0.08+idx)*0.07):0;
+      const fx=Math.sin(frame*0.0035+idx*2.1)*0.24*W,fz=Math.cos(frame*0.0035+idx)*0.24*D;
+      const hop=isFrog?Math.max(0,Math.sin(frame*0.035+idx)*0.06):0;
       const [px,py,pz,ps]=proj(fx,floorY+0.05+hop,fz);
       drawables.push({z:pz,fn:()=>{
        if(isSnake){
-        ctx.strokeStyle='#c97e38';ctx.lineWidth=4.5*ps;ctx.lineCap='round';ctx.lineJoin='round';
+        ctx.strokeStyle='#c97e38';ctx.lineWidth=4.8*ps;ctx.lineCap='round';ctx.lineJoin='round';
         ctx.beginPath();
-        for(let s=0;s<=8;s++){const sx=px+(s-4)*3.5*ps,sy=py+Math.sin(frame*0.12+s*0.8)*3.8*ps;s?ctx.lineTo(sx,sy):ctx.moveTo(sx,sy);}
+        for(let s=0;s<=8;s++){const sx=px+(s-4)*3.6*ps,sy=py+Math.sin(frame*0.05+s*0.8)*3.5*ps;s?ctx.lineTo(sx,sy):ctx.moveTo(sx,sy);}
         ctx.stroke();
-        ctx.fillStyle='#111';ctx.beginPath();ctx.arc(px+14*ps,py+Math.sin(frame*0.12+6.4)*3.8*ps-1*ps,1*ps,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#111';ctx.beginPath();ctx.arc(px+14*ps,py+Math.sin(frame*0.05+6.4)*3.5*ps-1*ps,1.1*ps,0,Math.PI*2);ctx.fill();
        }else if(isFrog){
-        ctx.fillStyle='#4fb848';ctx.beginPath();ctx.ellipse(px,py,8.5*ps,5.5*ps,0,0,Math.PI*2);ctx.fill();
-        ctx.fillStyle='#ffe14d';ctx.beginPath();ctx.arc(px+4*ps,py-4.5*ps,2.2*ps,0,Math.PI*2);ctx.fill();
-        ctx.fillStyle='#111';ctx.beginPath();ctx.arc(px+4.5*ps,py-4.5*ps,1*ps,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#3ea842';ctx.beginPath();ctx.ellipse(px,py,9*ps,5.8*ps,0,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#ffe14d';ctx.beginPath();ctx.arc(px+4.5*ps,py-4.5*ps,2.4*ps,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#111';ctx.beginPath();ctx.arc(px+5*ps,py-4.5*ps,1.1*ps,0,Math.PI*2);ctx.fill();
        }else{
-        ctx.fillStyle='#7cc249';ctx.strokeStyle='#7cc249';ctx.lineCap='round';
-        ctx.lineWidth=2.8*ps;ctx.beginPath();ctx.moveTo(px-6*ps,py);ctx.quadraticCurveTo(px-15*ps,py-3*ps+Math.sin(frame*0.08)*3,px-21*ps,py+2*ps);ctx.stroke();
-        ctx.beginPath();ctx.ellipse(px,py,10*ps,4.2*ps,0,0,Math.PI*2);ctx.fill();
-        ctx.beginPath();ctx.ellipse(px+10*ps,py-1*ps,4.8*ps,3.2*ps,0,0,Math.PI*2);ctx.fill();
-        ctx.fillStyle='#111';ctx.beginPath();ctx.arc(px+12*ps,py-2*ps,1*ps,0,Math.PI*2);ctx.fill();
+        // Geko / Kertenkele (kuyruk + 4 bacak + benekli gövde + iri gözlü kafa)
+        ctx.fillStyle='#d9913b';ctx.strokeStyle='#b87324';ctx.lineCap='round';
+        ctx.lineWidth=3*ps;ctx.beginPath();ctx.moveTo(px-7*ps,py);ctx.quadraticCurveTo(px-16*ps,py-3*ps+Math.sin(frame*0.03)*2.5,px-22*ps,py+2*ps);ctx.stroke();
+        ctx.lineWidth=2*ps;ctx.beginPath();ctx.moveTo(px-3*ps,py+3*ps);ctx.lineTo(px-6*ps,py+7*ps);ctx.moveTo(px+4*ps,py+3*ps);ctx.lineTo(px+7*ps,py+7*ps);ctx.stroke();
+        ctx.beginPath();ctx.ellipse(px,py,10.5*ps,4.5*ps,0,0,Math.PI*2);ctx.fill();
+        ctx.beginPath();ctx.ellipse(px+10.5*ps,py-1*ps,5.5*ps,3.8*ps,0,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#fde047';ctx.beginPath();ctx.arc(px+12*ps,py-2*ps,1.8*ps,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#111';ctx.beginPath();ctx.arc(px+12.3*ps,py-2*ps,0.9*ps,0,Math.PI*2);ctx.fill();
        }
       }});
      }else{
+      // Sakin karides / salyangoz / karınca
       const isAnt=sp.section==='ants',isSnail=/salyangoz|nerit|ramshorn|elma|tavşan/i.test(sp.name);
       const isShrimp=/karides|shrimp|neocaridina|caridina|amano|kerevit/i.test(sp.name+' '+sp.latin);
-      const spd=isAnt?0.05:isSnail?0.007:0.017;
+      const spd=isAnt?0.015:isSnail?0.0022:0.0055;
       const fx=Math.sin(frame*spd+idx*2.4)*0.34*W,fz=Math.cos(frame*spd*1.15+idx)*0.34*D;
       const [px,py,pz,ps]=proj(fx,floorY+0.03,fz);
       drawables.push({z:pz,fn:()=>{
        if(isAnt){
-        ctx.fillStyle='#a83820';ctx.beginPath();ctx.ellipse(px,py,5*ps,1.8*ps,0,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#8c2d19';
+        ctx.beginPath();ctx.arc(px-3.5*ps,py,2*ps,0,Math.PI*2);ctx.arc(px,py,1.6*ps,0,Math.PI*2);ctx.arc(px+3.2*ps,py,1.8*ps,0,Math.PI*2);ctx.fill();
        }else if(isSnail){
-        ctx.fillStyle='#c99b52';ctx.beginPath();ctx.ellipse(px,py+2*ps,6.5*ps,2.2*ps,0,0,Math.PI*2);ctx.fill();
-        ctx.fillStyle='#8c5a2b';ctx.beginPath();ctx.arc(px-1*ps,py-2*ps,4.8*ps,0,Math.PI*2);ctx.fill();
-        ctx.strokeStyle='#e3c088';ctx.lineWidth=1.1;ctx.beginPath();ctx.arc(px-1*ps,py-2*ps,2.3*ps,0,Math.PI*1.5);ctx.stroke();
+        ctx.fillStyle='#c99b52';ctx.beginPath();ctx.ellipse(px,py+2*ps,6.8*ps,2.4*ps,0,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#8c5a2b';ctx.beginPath();ctx.arc(px-1*ps,py-2*ps,5*ps,0,Math.PI*2);ctx.fill();
+        ctx.strokeStyle='#e3c088';ctx.lineWidth=1.1;ctx.beginPath();ctx.arc(px-1*ps,py-2*ps,2.4*ps,0,Math.PI*1.5);ctx.stroke();
        }else if(isShrimp){
-        ctx.strokeStyle='#ff5757';ctx.lineWidth=3.4*ps;ctx.lineCap='round';ctx.beginPath();ctx.arc(px,py+2*ps,6*ps,Math.PI*1.15,Math.PI*1.9);ctx.stroke();
-        ctx.strokeStyle='rgba(255,215,215,0.7)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(px+5*ps,py-1*ps);ctx.lineTo(px+12*ps,py-4*ps+Math.sin(frame*0.2)*2);ctx.stroke();
+        ctx.strokeStyle='#ef4444';ctx.lineWidth=3.8*ps;ctx.lineCap='round';ctx.beginPath();ctx.arc(px,py+2*ps,6.5*ps,Math.PI*1.15,Math.PI*1.9);ctx.stroke();
+        ctx.strokeStyle='rgba(255,215,215,0.75)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(px+5*ps,py-1*ps);ctx.lineTo(px+13*ps,py-4.5*ps+Math.sin(frame*0.08)*1.5);ctx.stroke();
        }else{
         ctx.fillStyle='#c47d3b';ctx.beginPath();ctx.ellipse(px,py,5.5*ps,3*ps,0,0,Math.PI*2);ctx.fill();
        }
@@ -1187,7 +1244,7 @@ function showAuthModal(){
   },'Kaydol ve başla');
 }
 pages.profile=()=>setPage('Profil',block(`<div class="hstack">${pic(state.avatar||'cube','round')}<span><b>${esc(state.profile||'Yerel profil')}</b>${desc((state.email?state.email+' · ':'')+state.spaces.length+' yaşam alanı · '+state.logs.length+' kayıt')}</span>${icon('editProfile','Pencil','Profili düzenle')}</div>`)+stack(row('authModal','Hesap / Giriş (Google · E-posta)','User',state.email||'Yerel hesap')+row('langPick','Dil / Language','Globe',langNames[state.lang||'tr']||'Türkçe')+row('favorites','Favorilerim','Star')+row('go:discover','Paylaşıma ayırdıklarım','Eye')+row('go:diary','Günlüklerim','NotebookPen')+row('customQuick','Hızlı işlemler','Settings')+row('toggleNudges','Nazik bakım uyarıları','Bell',state.nudgesOff?'Kapalı · Açmak için dokun':'Açık · Kapatmak için dokun'))+
- title('Verilerim')+stack(row('backup','Yedek indir','Download',state.lastBackup?'Son yedek · '+timeString(state.lastBackup):'Henüz yedek alınmadı')+row('restore','Yedekten yükle','Upload'))+desc('0.49.0 · Çevrim dışı deneme. Verilerin bu cihazda saklanır. Uygulamayı silmeden veya güncellemeden önce yedek al. Görseller temsilidir.'),4,icon('settings','Menu','Ayarlar'),'',true);
+ title('Verilerim')+stack(row('backup','Yedek indir','Download',state.lastBackup?'Son yedek · '+timeString(state.lastBackup):'Henüz yedek alınmadı')+row('restore','Yedekten yükle','Upload'))+desc('0.50.0 · Çevrim dışı deneme. Verilerin bu cihazda saklanır. Uygulamayı silmeden veya güncellemeden önce yedek al. Görseller temsilidir.'),4,icon('settings','Menu','Ayarlar'),'',true);
 Object.assign(handlers,{
  authModal(){showAuthModal()},
  googleAuth(){
