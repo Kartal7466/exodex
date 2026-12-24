@@ -1219,7 +1219,52 @@ Object.assign(handlers,{
  target(k){const t=current(),a=t.targets[k]||[];dialog('Kişisel hedef',note('Bu aralığı yalnızca sen belirlersin. İki alanı boş bırakarak kaldırabilirsin.')+duo(decimal('low','Alt sınır',a[0]),decimal('high','Üst sınır',a[1])),v=>{
  if(!v.low&&!v.high){delete t.targets[k];return}if(!(number(v.low)<=number(v.high)))throw Error('İki sınırı da sırayla yaz.');t.targets[k]=[+v.low,+v.high]
  })},
- vacation(){dialog('Tatil modu',field('end','Dönüş tarihi',state.vacation,'date')+memo('note','Bakım notları',state.vacationNote)+desc('Tarih boşsa kapalıdır. Görevler ertelenmez.'),v=>{state.vacation=v.end;state.vacationNote=v.note})},
+ vacation(){
+  const buildAdvice=(startStr,endStr)=>{
+   if(!startStr||!endStr)return note('Gidiş ve dönüş tarihini seçtiğinde, mevcut yaşam alanlarına göre tatilden en az zararla çıkma planı burada otomatik oluşur.');
+   const d1=new Date(startStr+'T12:00'),d2=new Date(endStr+'T12:00');
+   const days=Math.round((d2-d1)/86400000);
+   if(days<1)return note('Dönüş tarihi gidiş tarihinden sonra olmalı.',true);
+   const active=state.spaces.filter(t=>t.tab===0);
+   const badge=`<div class="badge ${days>7?'warm':''}" style="position:static;display:inline-block;margin-bottom:8px">📅 ${days} günlük tatil planı · ${active.length} aktif yaşam alanı</div>`;
+   if(!active.length)return badge+note('Aktif yaşam alanın henüz yok. Genel kural: Zamanlayıcılı priz kullan, gitmeden 2 gün önce bakım yap ve yemleri porsiyonla.');
+   const cards=active.map(t=>{
+    const tips=[];
+    const isLand=t.water===3||[1,2,5].includes(t.type);
+    const hasShrimp=(t.stock||[]).some(a=>/karides|shrimp|neocaridina|caridina/i.test((item(a.id)?.name||'')+' '+(item(a.id)?.latin||'')));
+    if(t.type===5){
+     tips.push('Su/nem haznesini ve test tüpü pamuğunu doldur — karıncalar için en kritik şey sudur.');
+     tips.push('Gitmeden 1 gün önce protein + şekerli su/bal damlası ver.');
+     if(days<=10)tips.push(days+' gün boyunca susuz kalmazlarsa ekstra besleme gerekmeden güvenle dayanırlar.');
+     else tips.push('10+ gün için koloniye güvenilir birinin haftada 1 su/şeker takviyesi yapması iyi olur.');
+    }else if(isLand){
+     tips.push('Devrilmez, sığ ve temiz bir su kabını ağzına kadar doldur.');
+     tips.push('Isıtıcı ve UVB/aydınlatmayı mutlaka zamanlayıcılı prize bağla.');
+     if(days<=3)tips.push('Gitmeden iyice sisleme yap ve nem tutan yosun (sphagnum) köşesini ıslat.');
+     else if(days<=7)tips.push('Yetişkin geko/yılanlar 5–7 gün aç kalabilir; taze su ve nem (ıslak yosun/otomatik sisleme) en kritik noktadır.');
+     else tips.push('7+ gün için mutlaka bir bakıcı ayarla (su tazeleme + sisleme + besleme).');
+    }else{
+     tips.push('Gitmeden 2 gün önce %25–35 su değişimi yap (son gün büyük müdahale yapma ki sorun çıkarsa görebilesin).');
+     tips.push('Aydınlatmayı zamanlayıcılı prizle günde 5–6 saate düşür — alg patlamasını ve besin tüketimini azaltır.');
+     if(days<=3)tips.push('Sağlıklı yetişkin balıklar 2–3 gün aç kalabilir; tatil yemi bloğu ATMA (suyu bozar).');
+     else if(days<=7)tips.push('Otomatik yemleyiciyi günde 1 kez az dozla test ederek kur veya güvendiğin birine günlük porsiyon poşetleri bırak.');
+     else tips.push('8+ gün için otomatik yemleyici + buharlaşmaya karşı kapak/su tamamlama (ATO) şart.');
+     if(t.water===1||t.water===2)tips.push('Tuzlu/acı suda buharlaşma tuzluluğu yükseltir — otomatik tatlı su tamamlama (ATO) kritik!');
+     if(hasShrimp)tips.push('Karidesler için gitmeden 1–2 adet kuru catappa/meşe yaprağı ekle, doğal biyofilmle rahatça beslenirler.');
+    }
+    return `<div class="card" style="padding:10px;margin-bottom:8px"><b>${esc(t.name)}</b> <span style="opacity:.7;font-size:.82rem">(${habitats[t.type]||''} · ${waters[t.water]||''})</span><ul style="margin:6px 0 0 18px;font-size:.86rem;line-height:1.45">${tips.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+   }).join('');
+   return badge+cards+note('Acil durum için filtre/ısıtıcı fişlerini etiketle ve eve bakacak kişiye kısa bir fotoğraf/not bırak.');
+  };
+  const s0=state.vacationStart||dateKey(),e0=state.vacation||'';
+  dialog('Tatil Modu & Hazırlık Planı',
+   duo(field('start','Gidiş tarihi',s0,'date'),field('end','Dönüş tarihi',e0,'date'))+
+   memo('note','Bakıcı / acil durum notları',state.vacationNote)+
+   `<div id="vacPlan" style="margin-top:10px">${buildAdvice(s0,e0)}</div>`,
+   v=>{state.vacationStart=v.start;state.vacation=v.end;state.vacationNote=v.note;toast('Tatil planı kaydedildi!');},'Planı kaydet');
+  const f=modal.querySelector('form');
+  if(f)f.oninput=()=>{const d=Object.fromEntries(new FormData(f));const el=$('#vacPlan');if(el)el.innerHTML=buildAdvice(d.start,d.end);};
+ },
  task:id=>requireSpace(()=>taskEditor(id)),today(){selectedDay=dateKey();render()},day:d=>{selectedDay=d;render(true)},
  month(n){const d=new Date(selectedDay+'T12:00');d.setDate(1);d.setMonth(d.getMonth()+(+n));selectedDay=dateKey(d);render()},
  done(id){
