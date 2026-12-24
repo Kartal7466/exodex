@@ -183,11 +183,27 @@ details>h3{margin-top:14px}
 .fishHero img{width:100%!important;height:auto!important;aspect-ratio:4/3!important;max-height:none!important;object-fit:cover!important;border-radius:15px!important}
 .thumb span,.atlasRow span,.speciesRow span{min-width:0;flex:1;overflow-wrap:break-word;word-break:normal;line-height:1.28}
 @media(max-width:440px){.thumb img,.atlasRow img,.speciesRow img,.thumb .wholeFish{width:92px!important;height:69px!important;max-width:92px!important;max-height:69px!important}.atlasRow,.speciesRow{font-size:14px!important;gap:10px!important}}
-</style><script src="js/pics_0.js"></script>
-<script src="js/pics_1.js"></script>
-<script src="js/pics_2.js"></script>
-<script src="js/pics_3.js"></script>
-<script src="js/pics_4.js"></script>
+</style><script>
+globalThis.pictures = globalThis.pictures || {};
+window._picsLoaded = 0;
+(function loadPicsAsync(){
+  const files = ["js/pics_0.js","js/pics_1.js","js/pics_2.js","js/pics_3.js","js/pics_4.js"];
+  function next(i){
+    if(i >= files.length) return;
+    const s = document.createElement("script");
+    s.src = files[i];
+    s.async = true;
+    s.onload = () => {
+      window._picsLoaded++;
+      try { if (typeof render === "function") render(true); } catch {}
+      next(i + 1);
+    };
+    s.onerror = () => next(i + 1);
+    document.head.appendChild(s);
+  }
+  window.addEventListener("load", () => setTimeout(() => next(0), 150));
+})();
+</script>
 </head><body>
 <div id="shell"><div id="head"></div><main id="main">Kayıtlar açılıyor…</main><nav id="nav" aria-label="Ana menü"></nav></div>
 <dialog id="dialog"></dialog><div id="toast" role="status"></div>
