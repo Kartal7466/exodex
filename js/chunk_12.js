@@ -92,10 +92,13 @@ function dialog(t,inner,onSave=null,submit='Kaydet'){
 }
 function confirmAct(title,msg,fn,ok='Sil'){dialog(title,note(msg,true),()=>fn(),ok)}
 function setPage(t,body,active=0,tools='',extra='',root=false){
- head.innerHTML=`<header>${root?'':icon('back','ArrowLeft','Geri')}<h1>${esc(t)}</h1>${tools}</header>`+extra;
+ const navL=typeof getNavLabels==='function'?getNavLabels():['Yaşam<br>Alanlarım','Ansiklopedi','','Araçlar','Profil'];
+ const tt=typeof trUI==='function'?trUI(t):t;
+ head.innerHTML=`<header>${root?'':icon('back','ArrowLeft',typeof trUI==='function'?trUI('Geri'):'Geri')}<h1>${esc(tt)}</h1>${tools}</header>`+extra;
  main.innerHTML=(!db?note('Kalıcı depolama kapalı. Sayfayı kapatmadan önce Profil’den yedek al.',true):'')+body;
- nav.innerHTML=['House','BookOpen','Plus','CalendarDays','User'].map((ic,i)=>button('root:'+i,`<span>${svg(ic)}</span>${['Yaşam<br>Alanlarım','Ansiklopedi','','Araçlar','Profil'][i]}`,i===2?'add':active===i?'active':'',['Yaşam Alanlarım','Ansiklopedi','Ekle','Araçlar','Profil'][i])).join('');
- document.title=t+' · Vivaryum';
+ nav.innerHTML=['House','BookOpen','Plus','CalendarDays','User'].map((ic,i)=>button('root:'+i,`<span>${svg(ic)}</span>${navL[i]}`,i===2?'add':active===i?'active':'',navL[i].replace(/<br>/g,' '))).join('');
+ if(typeof translateDOM==='function')translateDOM(main);
+ document.title=tt+' · Exodex';
 }
 const _rootOrder=['home','books','add','tools','profile'];
 const _swipeTabs=[0,1,3,4]; // Yaşam Alanlarım ↔ Ansiklopedi ↔ Araçlar ↔ Profil
@@ -2101,6 +2104,56 @@ pages.issueCatalog=(catIdx=0)=>{
  setPage(issues[idx]||'Hastalık Rehberi',contextPicker()+note('Bu rehber bilgi ve ilk müdahale amaçlıdır; ağır veya belirsiz vakalarda egzotik veteriner desteği al.')+cards+action('logIssue:'+idx,'Bu kategoride gözlem kaydet','NotebookPen','secondary'),1);
 };
 const langNames={tr:'Türkçe',en:'English',de:'Deutsch'};
+const _i18n={
+ en:{
+  'Yaşam Alanlarım':'My Habitats','Ansiklopedi':'Encyclopedia','Araçlar':'Tools','Profil':'Profile','Geri':'Back','Ekle':'Add',
+  'Mevcut':'Active','Planlanan':'Planned','Kültürler':'Cultures','Yeni yaşam alanı':'New habitat','Yeni plan':'New plan','Yeni kültür':'New culture',
+  'Günlüklerim':'My Journals','Favorilerim':'Favorites','Hızlı işlemler':'Quick actions','Nazik bakım uyarıları':'Gentle care nudges',
+  'Hesap & Google Yedekleme':'Account & Google Backup','Tema / Görünüm':'Theme / Appearance','Dil / Language':'Language',
+  'Verilerim':'My Data','Yedek indir':'Download backup','Yedekten yükle':'Restore backup','Ayarlar':'Settings',
+  '3D Kurulum Simülasyonu':'3D Setup Simulator','Hesaplama araçları':'Calculators','Takvim ve hatırlatıcılar':'Calendar & Reminders',
+  'Tatil Modu':'Vacation Mode','İstatistikler':'Statistics','Hastalıklar ve sorunlar':'Diseases & Issues',
+  'Kurulum ve alan bakımı':'Setup & Habitat Care','Doğal malzemeler ve botanikler':'Natural Materials & Botanicals',
+  'Tatlı su':'Freshwater','Tuzlu su':'Saltwater','Acı su':'Brackish','Karasal':'Terrestrial',
+  'Balıklar':'Fish','Bitkiler':'Plants','Omurgasızlar':'Invertebrates','Amfibiler':'Amphibians','Sürüngenler':'Reptiles','Karıncalar':'Ants','Mantarlar':'Fungi','Algler':'Algae','Mikro yaşam':'Micro-life',
+  'Canlı veya bitki ekle':'Add species or plant','Listeyi temizle':'Clear list','Plan olarak kaydet':'Save as plan',
+  'Sol Üst 3D':'Top-Left 3D','Önden':'Front','Üstten':'Top','− Uzaklaştır':'− Zoom Out','+ Yakınlaştır':'+ Zoom In','Döndür':'Spin','Durdur':'Stop',
+  'Kapat':'Close','Kaydet':'Save','Sil':'Delete','Yerel profil':'Local profile'
+ },
+ de:{
+  'Yaşam Alanlarım':'Meine Habitate','Ansiklopedi':'Enzyklopädie','Araçlar':'Werkzeuge','Profil':'Profil','Geri':'Zurück','Ekle':'Neu',
+  'Mevcut':'Aktiv','Planlanan':'Geplant','Kültürler':'Kulturen','Yeni yaşam alanı':'Neues Habitat','Yeni plan':'Neuer Plan','Yeni kültür':'Neue Kultur',
+  'Günlüklerim':'Tagebücher','Favorilerim':'Favoriten','Hızlı işlemler':'Schnellaktionen','Nazik bakım uyarıları':'Sanfte Hinweise',
+  'Hesap & Google Yedekleme':'Konto & Google-Backup','Tema / Görünüm':'Design / Thema','Dil / Language':'Sprache',
+  'Verilerim':'Meine Daten','Yedek indir':'Backup laden','Yedekten yükle':'Backup einspielen','Ayarlar':'Einstellungen',
+  '3D Kurulum Simülasyonu':'3D-Setup-Simulator','Hesaplama araçları':'Rechner','Takvim ve hatırlatıcılar':'Kalender & Aufgaben',
+  'Tatil Modu':'Urlaubsmodus','İstatistikler':'Statistiken','Hastalıklar ve sorunlar':'Krankheiten & Probleme',
+  'Kurulum ve alan bakımı':'Einrichtung & Pflege','Doğal malzemeler ve botanikler':'Naturmaterialien & Botanik',
+  'Tatlı su':'Süßwasser','Tuzlu su':'Meerwasser','Acı su':'Brackwasser','Karasal':'Terrestrisch',
+  'Balıklar':'Fische','Bitkiler':'Pflanzen','Omurgasızlar':'Wirbellose','Amfibiler':'Amphibien','Sürüngenler':'Reptilien','Karıncalar':'Ameisen','Mantarlar':'Pilze','Algler':'Algen','Mikro yaşam':'Mikroleben',
+  'Canlı veya bitki ekle':'Art oder Pflanze hinzufügen','Listeyi temizle':'Liste leeren','Plan olarak kaydet':'Als Plan speichern',
+  'Sol Üst 3D':'3D Oben-Links','Önden':'Vorne','Üstten':'Oben','− Uzaklaştır':'− Heraus','+ Yakınlaştır':'+ Hinein','Döndür':'Drehen','Durdur':'Stopp',
+  'Kapat':'Schließen','Kaydet':'Speichern','Sil':'Löschen','Yerel profil':'Lokales Profil'
+ }
+};
+function trUI(s){
+ const l=state?.lang||'tr';
+ if(l==='tr'||!s)return s;
+ return (_i18n[l]&&_i18n[l][s])||s;
+}
+function getNavLabels(){
+ const l=state?.lang||'tr';
+ return {tr:['Yaşam<br>Alanlarım','Ansiklopedi','','Araçlar','Profil'],en:['My<br>Habitats','Encyclopedia','','Tools','Profile'],de:['Meine<br>Habitate','Enzyklopädie','','Werkzeuge','Profil']}[l]||['Yaşam<br>Alanlarım','Ansiklopedi','','Araçlar','Profil'];
+}
+function translateDOM(rootEl){
+ const l=state?.lang||'tr';if(l==='tr'||!rootEl)return;
+ const dict=_i18n[l];if(!dict)return;
+ const w=document.createTreeWalker(rootEl,NodeFilter.SHOW_TEXT);
+ let n;while((n=w.nextNode())){
+  const t=n.nodeValue.trim();
+  if(t&&dict[t])n.nodeValue=n.nodeValue.replace(t,dict[t]);
+ }
+}
 const themeNames={light:'Krem & Doğa (Varsayılan)',dark:'Gece Ormanı (Karanlık)',oled:'Saf Karanlık (AMOLED Siyah)',blue:'Okyanus & Kum (Mavi)'};
 function applyTheme(){
  const th=state.theme||'light';
@@ -2109,9 +2162,7 @@ function applyTheme(){
 }
 function applyLang(){
  applyTheme();
- const l=state.lang||'tr';
- const navLabels={tr:['Alanlarım','Ansiklopedi','Ekle','Araçlar','Profil'],en:['Habitats','Encyclopedia','Add','Tools','Profile'],de:['Habitate','Enzyklopädie','Neu','Werkzeuge','Profil']}[l]||['Alanlarım','Ansiklopedi','Ekle','Araçlar','Profil'];
- document.querySelectorAll('nav.bottom button span, .tabbar button span').forEach((el,i)=>{if(navLabels[i])el.textContent=navLabels[i];});
+ document.documentElement.lang=state.lang||'tr';
 }
 function showAuthModal(){
  const l=state.lang||'tr';
