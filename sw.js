@@ -1,4 +1,4 @@
-const CACHE = "exodex-v052";
+const CACHE = "exodex-v053";
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(["./", "./index.html", "./manifest.json", "./exodex-icon-192.png"])).catch(() => {}));
   self.skipWaiting();
