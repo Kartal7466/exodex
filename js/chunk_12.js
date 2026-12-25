@@ -2190,6 +2190,11 @@ function showAuthModal(){
 pages.profile=()=>setPage('Profil',block(`<div class="hstack">${pic(state.avatar||'cube','round')}<span><b>${esc(state.profile||'Yerel profil')}</b>${state.username?`<div style="font-size:.82rem;color:var(--acc,#34d399)">@${esc(state.username)}</div>`:''}${desc((state.googleSync?'Google yedekleme bağlı · ':'')+state.spaces.length+' yaşam alanı · '+state.logs.length+' kayıt')}</span>${icon('editProfile','Pencil','Profili düzenle')}</div>`)+stack(row('authModal','Hesap & Google Yedekleme','User',state.googleSync?'Google depolama bağlı':'Yerel cihaz depolaması')+row('themePick','Tema / Görünüm','Sparkles',themeNames[state.theme||'light'])+row('langPick','Dil / Language','Globe',langNames[state.lang||'tr']||'Türkçe')+row('favorites','Favorilerim','Star')+row('go:diary','Günlüklerim','NotebookPen')+row('customQuick','Hızlı işlemler','Settings')+row('toggleNudges','Nazik bakım uyarıları','Bell',state.nudgesOff?'Kapalı · Açmak için dokun':'Açık · Kapatmak için dokun'))+
  title('Verilerim')+stack(row('backup','Yedek indir','Download',state.lastBackup?'Son yedek · '+timeString(state.lastBackup):'Henüz yedek alınmadı')+row('restore','Yedekten yükle','Upload'))+desc('0.51.0 · Exodex. Verilerin güvenle saklanır. Görseller temsilidir.'),4,icon('settings','Menu','Ayarlar'),'',true);
 Object.assign(handlers,{
+ zoomSex(k){
+  const src=globalThis.pictures?.[k];if(!src)return;
+  const lbl=k.startsWith('sexm_')?'Erkek (♂)':k.startsWith('sexf_')?'Dişi (♀)':'Dişi–Erkek Ayrımı';
+  dialog(lbl,`<img src="${src}" style="width:100%;height:auto;border-radius:14px;display:block">`,null);
+ },
  authModal(){showAuthModal()},
  setLang(k){state.lang=k;persist();applyLang();toast('Dil: '+(langNames[k]||k));modal.close();render(true);},
  setTheme(k){state.theme=k;persist();applyTheme();toast('Tema: '+(themeNames[k]||k));modal.close();render(true);},
