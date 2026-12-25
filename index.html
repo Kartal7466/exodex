@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="tr"><head><script>
 (function(){
-  const VER = "0.63";
+  const VER = "0.64";
   if (localStorage.getItem("exodex_app_ver") !== VER) {
     localStorage.setItem("exodex_app_ver", VER);
     if ("caches" in window) caches.keys().then(ks => ks.forEach(k => caches.delete(k)));
@@ -14717,7 +14717,7 @@ function sexPanel(x){
  const part=(who,txt)=>`<div><b>${who}</b><p>${esc(txt)}</p></div>`;
  const gal=x.id==='beta'?bettaSex():sexGallery(x);
  const photo=!gal&&photoCredits[x.id]&&!['neon','tiger','beta'].includes(x.id);
- return fold('Dişi–erkek ayrımı',gal+(f?`<div class="dimorphism">${part('Dişi',f)}${part('Erkek',m)}</div>`:'')+
+ const _cs=globalThis.pictures?.["sex_"+x.pic]?`<img src="${globalThis.pictures["sex_"+x.pic]}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;display:block;margin-bottom:8px"><small style="display:block;text-align:center;margin-bottom:8px">Üstte: Erkek (♂) · Altta: Dişi (♀)</small>`:""; return fold('Dişi–erkek ayrımı',_cs+gal+(f?`<div class="dimorphism">${part('Dişi',f)}${part('Erkek',m)}</div>`:'')+
  note(hint)+(photo?photoPanel(x.id):'')+(ref?guideSource({scope:ref[0],source:ref[1]}):'')+desc('Emin değilsen birey kaydında “Bilinmiyor” seçebilirsin.'));
 }
 const waterLabels={'GH':'Genel sertlik · GH','KH':'Karbonat sertliği · KH','Nitrit':'Nitrit · NO₂⁻','Nitrat':'Nitrat · NO₃⁻','Fosfat':'Fosfat · PO₄','TDS':'Çözünmüş katılar · TDS','Oksijen':'Çözünmüş oksijen','CO₂':'Karbondioksit · CO₂'};
