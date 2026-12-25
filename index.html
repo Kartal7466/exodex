@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="tr"><head><script>
 (function(){
-  const VER = "0.62";
+  const VER = "0.63";
   if (localStorage.getItem("exodex_app_ver") !== VER) {
     localStorage.setItem("exodex_app_ver", VER);
     if ("caches" in window) caches.keys().then(ks => ks.forEach(k => caches.delete(k)));
@@ -14076,7 +14076,7 @@ function unifiedCard(x,linked,fav){
  (x.basin?freshSection(x):'');
  const spSex=sexPanel(x);
  const noVisualSex=rich?.sex&&/dışarıdan.*ayrım.*(zor|yok|belirsiz|mümkün değil|güvenilir değil)|ayırt edilemez|belirgin değil|gözle.*ayrım/i.test(rich.sex);
- const sex=plant?'':(spSex||(rich?.sex?fold("Dişi–erkek ayrımı",lines(rich.sex)+(noVisualSex?note('Bu türde dışarıdan görsel cinsiyet ayrımı güvenilir değildir; bu nedenle dişi–erkek fotoğrafı gösterilmez.'):'')):""));
+ const _sexImg=globalThis.pictures?.["sex_"+x.pic]?`<img src="${globalThis.pictures["sex_"+x.pic]}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;display:block;margin-bottom:8px"><small style="display:block;text-align:center;margin-bottom:8px">Üstte: Erkek (♂) · Altta: Dişi (♀)</small>`:""; const sex=plant?'':(spSex||((rich?.sex||_sexImg)?fold("Dişi–erkek ayrımı",_sexImg+(rich?.sex?lines(rich.sex):"")+(noVisualSex&&!_sexImg?note('Bu türde dışarıdan görsel cinsiyet ayrımı güvenilir değildir; bu nedenle dişi–erkek fotoğrafı gösterilmez.'):'')):""));
  const mark=lines(spSex&&!plant?rich?.sex:null);
  const brood=[rich?.breed||g?.breeding,x.bio?.breeding,x.river?broodNotes[x.river.cycle][0]:null].filter(Boolean);
  if(brood.length&&p.cycle&&/yumurta|üreme|çiftleş|doğur|yavru/i.test(p.cycle)&&!brood.includes(p.cycle))brood.push(p.cycle);
@@ -15079,7 +15079,7 @@ function extraCompare(list,r){
  for(const [k,t] of [['life','Yaşam süresi'],['breeding','Üreme davranışı']])if(list.some(x=>x.bio?.[k]))out+=r(t,x=>x.bio?.[k]||'—');
  return out+more.filter(([key])=>list.some(x=>x.plus?.[key])).map(([key,t])=>r(t,x=>x.plus?.[key]||'—')).join('');
 }
-</script><script src="js/chunk_12.js?v=61"></script>
+</script><script src="js/chunk_12.js?v=63"></script>
 
 <script>
 if ("serviceWorker" in navigator) {
