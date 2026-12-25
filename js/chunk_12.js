@@ -549,6 +549,7 @@ pages.card=id=>{
  duo(action('go:compat:'+id,'Uyumluluk','Heart','secondary'),action('compareItem:'+id,compare.includes(id)?'Seçimi kaldır':'Karşılaştır','GitCompare','secondary'))+
  action('stockForm:'+id,'Yaşam alanına ekle','Plus')+
  (compare.length===2?action('compare','İki kaydı karşılaştır','Scale','secondary'):'')+
+ (pictures['sex_'+x.pic]?fold('Dişi–erkek ayrımı (Görsel)',`<img src="${pictures['sex_'+x.pic]}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;display:block"><small style="margin-top:6px;text-align:center">Üstte: Erkek (♂) · Altta: Dişi (♀)</small>`,true):'')+
  fieldSections(x)+careAction(x)+(x.observation?block(title('Neleri kaydedebilirim?')+esc(x.observation)+desc('Grup kartı · Bakım değerleri için tür seç.')+(x.id==='group_inv_0'?row('section:ants','Cinslere göz at','Bug'):items().filter(y=>y.type!=='Grup'&&y.section===x.section&&y.group===x.group).map(cardRow).join(''))):'')+
  supplement(x)+fold('Genel bilgiler',`<p>${esc(x.note)}</p>`+desc([classes[x.kind],x.group,waters[x.water]].join(' · ')),true)+
  (x.detail||waterKeys(x).length?'':fold('Ortam ve ölçümler',`<p>${esc(tc)}</p>`))+
