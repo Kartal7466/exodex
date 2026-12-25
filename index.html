@@ -1,5 +1,14 @@
 <!doctype html>
-<html lang="tr"><head><meta charset="utf-8">
+<html lang="tr"><head><script>
+(function(){
+  const VER = "0.55";
+  if (localStorage.getItem("exodex_app_ver") !== VER) {
+    localStorage.setItem("exodex_app_ver", VER);
+    if ("caches" in window) caches.keys().then(ks => ks.forEach(k => caches.delete(k)));
+    if ("serviceWorker" in navigator) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister()));
+  }
+})();
+</script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#F1DEBC">
 <title>Exodex</title>
@@ -187,7 +196,7 @@ details>h3{margin-top:14px}
 globalThis.pictures = globalThis.pictures || {};
 window._picsLoaded = 0;
 (function loadPicsAsync(){
-  const files = ["js/pics_0.js?v=54","js/pics_1.js?v=54","js/pics_2.js?v=54","js/pics_3.js?v=54","js/pics_4.js?v=54"];
+  const files = ["js/pics_0.js?v=55","js/pics_1.js?v=55","js/pics_2.js?v=55","js/pics_3.js?v=55","js/pics_4.js?v=55"];
   window.addEventListener("load", () => {
     files.forEach(f => {
       const s = document.createElement("script");
@@ -15030,7 +15039,7 @@ function extraCompare(list,r){
  for(const [k,t] of [['life','Yaşam süresi'],['breeding','Üreme davranışı']])if(list.some(x=>x.bio?.[k]))out+=r(t,x=>x.bio?.[k]||'—');
  return out+more.filter(([key])=>list.some(x=>x.plus?.[key])).map(([key,t])=>r(t,x=>x.plus?.[key]||'—')).join('');
 }
-</script><script src="js/chunk_12.js?v=56"></script>
+</script><script src="js/chunk_12.js?v=55"></script>
 
 <script>
 if ("serviceWorker" in navigator) {
