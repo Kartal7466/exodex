@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="tr"><head><script>
 (function(){
-  const VER = "0.66";
+  const VER = "0.67";
   if (localStorage.getItem("exodex_app_ver") !== VER) {
     localStorage.setItem("exodex_app_ver", VER);
     if ("caches" in window) caches.keys().then(ks => ks.forEach(k => caches.delete(k)));
@@ -15079,7 +15079,7 @@ function extraCompare(list,r){
  for(const [k,t] of [['life','Yaşam süresi'],['breeding','Üreme davranışı']])if(list.some(x=>x.bio?.[k]))out+=r(t,x=>x.bio?.[k]||'—');
  return out+more.filter(([key])=>list.some(x=>x.plus?.[key])).map(([key,t])=>r(t,x=>x.plus?.[key]||'—')).join('');
 }
-</script><script src="js/chunk_12.js?v=66"></script>
+</script><script src="js/chunk_12.js?v=67"></script>
 
 <script>
 if ("serviceWorker" in navigator) {
