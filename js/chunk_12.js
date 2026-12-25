@@ -2271,7 +2271,7 @@ addModules();registerCards();registerAtlas();registerFieldGuide();installOceanPa
 async function start(){
  const original=await load();
  state=original?checkData(original,catalog):initialData();
- focusId=state.spaces[0]?.id;render();applyLang();window.appReady();go('fresh23');
+ focusId=state.spaces[0]?.id;applyLang();render();window.appReady();
  if(!state.onboarded)setTimeout(showAuthModal,350);
 }
 start().catch(()=>{main.innerHTML=note('Kayıtlar açılamadı. Veriler değiştirilmedi. Yedek için aynı tarayıcıyı kullan.',true)});
