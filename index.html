@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="tr"><head><script>
 (function(){
-  const VER = "0.97";
+  const VER = "0.98";
   if (localStorage.getItem("exodex_app_ver") !== VER) {
     localStorage.setItem("exodex_app_ver", VER);
     if ("caches" in window) caches.keys().then(ks => ks.forEach(k => caches.delete(k)));
@@ -203,7 +203,8 @@ window._picsLoaded = 0;
     "js/pics_3.js?v=60",
     "js/pics_4.js?v=60",
     "js/pics_extra.js?v=84",
-    "js/pics_extra2.js?v=97"
+    "js/pics_extra2.js?v=97",
+    "js/pics_extra3.js?v=98"
   ];
   files.forEach(f => {
     const s = document.createElement("script");
