@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="tr"><head><script>
 (function(){
-  const VER = "0.67";
+  const VER = "0.68";
   if (localStorage.getItem("exodex_app_ver") !== VER) {
     localStorage.setItem("exodex_app_ver", VER);
     if ("caches" in window) caches.keys().then(ks => ks.forEach(k => caches.delete(k)));
@@ -196,7 +196,7 @@ details>h3{margin-top:14px}
 globalThis.pictures = globalThis.pictures || {};
 window._picsLoaded = 0;
 (function loadPicsAsync(){
-  const files = ["js/pics_extra.js?v=65","js/pics_0.js?v=60","js/pics_1.js?v=60","js/pics_2.js?v=60","js/pics_3.js?v=60","js/pics_4.js?v=60"];
+  const files = ["js/pics_extra.js?v=65","js/pics_0.js?v=68","js/pics_1.js?v=68","js/pics_2.js?v=68","js/pics_3.js?v=68","js/pics_4.js?v=68"];
   window.addEventListener("load", () => {
     files.forEach(f => {
       const s = document.createElement("script");
