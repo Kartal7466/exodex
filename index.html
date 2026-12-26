@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="tr"><head><script>
 (function(){
-  const VER = "1.34";
+  const VER = "1.35";
   if (localStorage.getItem("exodex_app_ver") !== VER) {
     localStorage.setItem("exodex_app_ver", VER);
     if ("caches" in window) caches.keys().then(ks => ks.forEach(k => caches.delete(k)));
@@ -207,7 +207,7 @@ window._picsLoaded = 0;
     "js/pics_extra3.js?v=107",
     "js/pics_extra4.js?v=118",
     "js/pics_extra5.js?v=128",
-    "js/pics_extra6.js?v=134"
+    "js/pics_extra6.js?v=135"
   ];
   files.forEach(f => {
     const s = document.createElement("script");
@@ -14076,7 +14076,7 @@ function unifiedCard(x,linked,fav){
  const extra=extraReading(x,true).replaceAll('<details open','<details');
  const axes=axesFor(id),choice=scene.chosen||={};
  const forms=axes.length?fold(morphLabel(id),id==='guppy'?guppyGallery(x,axes,choice,true):'<div class="bSelection" id="combo"></div>'+
- axes.map(([k,name,opts])=>'<section class="morphAxis bAxis" data-axis="'+esc(k)+'"><h3>'+esc(name)+'</h3><div class="chips">'+opts.map(([label,,color],i)=>button('chooseForm:'+k+':'+i,(typeof color==='string'&&color.startsWith('#')?'<i style="background:'+esc(color)+'"></i>':'')+esc(label),'chip')).join('')+'</div><p class="hint"></p></section>').join('')+
+ axes.map(([k,name,opts])=>morphAxisHtml(id,k,name,opts)).join('')+
  action('saveForm:'+id,'Seçimle alana ekle','Plus')+action('clearForm','Seçimleri temizle','RotateCcw','secondary')):'';
  const info=lines(g?.range,p.home,x.river?.area,rich?.origin,g?.setup,p.light)+
  (g?desc('Önerilen taban · '+tankBase(g)):p.dims?.length===3?desc('Uzunluk × derinlik × yükseklik · '+p.dims.join(' × ')+' cm'):'')+
@@ -14529,12 +14529,13 @@ function fishDrawing(id,v){
 function registerForms(){
  handlers.betaPhoto=(n,label)=>{if(n.startsWith('a'))return dialog(label,pic('b22_'+n.slice(1),'uncut')+desc('Yapay zekâ ile oluşturulmuş temsili görsel. Tür veya varyete teşhisinde kullanma.'));const [author,url,lic,terms]=bettaSources[n];dialog(label,pic('b21_'+n,'uncut')+desc('Wikimedia Commons · Oran korunarak WebP biçimine dönüştürüldü.')+guideSource({source:url,scope:author})+guideSource({source:terms,scope:lic}));};
  handlers.guppyPhoto=(key,label)=>dialog(label,rawPic('g24_'+key,'uncut')+desc('Yapay zekâ ile oluşturulmuş temsili görsel. Tür veya varyete teşhisinde kullanma.'));
+ handlers.morphPhoto=(key,label)=>dialog(label,rawPic(key,'uncut')+desc('Yapay zekâ ile oluşturulmuş temsili görsel. Tür veya varyete teşhisinde kullanma.'));
  pages.forms=id=>{
   const x=item(id),axes=axesFor(id),live=false,ref=morphReferences[id];
   const choices=scene.chosen||={};
   if(id==='beta')return bettaGallery(x,axes,choices);
   if(id==='guppy')return guppyGallery(x,axes,choices);
-  const pane=([key,title,opts])=>`<section class="morphAxis" data-axis="${key}"><h3>${esc(title)}</h3><div class="chips">${opts.map(([label,,tag],i)=>button('chooseForm:'+key+':'+i,(key==='tone'?'<i style="background:'+tag+'"></i>':'')+esc(label),'chip')).join('')}</div><p class="hint"></p></section>`;
+  const pane=([key,title,opts])=>morphAxisHtml(id,key,title,opts);
   setPage((id==='bloody'?'Neocaridina davidi':x.name)+' · Görünüm',`<div class="morphPreview">${live?'<div id="fishDrawing"></div>':''}<div id="combo"></div></div>`+
     desc('Bireyine uyan özellikleri seç. Renk adı ve görünüm, soy veya genetik doğrulama sağlamaz.')+
     axes.map(pane).join('')+desc('Hobi adları yetiştiriciye göre değişebilir. Emin olmadığın alanları boş bırak.')+
@@ -14586,6 +14587,17 @@ function bettaGallery(x,axes,v,inline=false){
 }
 function guppyPhoto(key,label){
  return button('guppyPhoto:'+key+':'+label,rawPic('g24_'+key)+'<small class="ai22">YZ · Temsili</small>'+svg('Search'),'bPhoto',label+' · Görseli büyüt');
+}
+function morphPhoto(key,label){
+ return button('morphPhoto:'+key+':'+label,rawPic(key)+'<small class="ai22">YZ · Temsili</small>'+svg('Search'),'bPhoto',label+' · Görseli büyüt');
+}
+function morphAxisHtml(id,k,title,opts){
+ const hasPics=opts.some((_,i)=>pictures['morph24_'+id+'_'+k+'_'+i]);
+ if(!hasPics)return '<section class="morphAxis bAxis" data-axis="'+esc(k)+'"><h3>'+esc(title)+'</h3><div class="chips">'+opts.map(([label,,color],i)=>button('chooseForm:'+k+':'+i,(typeof color==='string'&&color.startsWith('#')?'<i style="background:'+esc(color)+'"></i>':'')+esc(label),'chip')).join('')+'</div><p class="hint"></p></section>';
+ return '<section class="morphAxis bAxis" data-axis="'+esc(k)+'"><h3>'+esc(title)+'</h3><div class="bGrid">'+opts.map(([label,detail,color],i)=>{
+  const mk='morph24_'+id+'_'+k+'_'+i;
+  return '<article>'+(pictures[mk]?morphPhoto(mk,label):'')+button('chooseForm:'+k+':'+i,(typeof color==='string'&&color.startsWith('#')?'<i style="background:'+esc(color)+'"></i>':'')+esc(label),'chip')+desc(detail||'')+'</article>';
+ }).join('')+'</div></section>';
 }
 function guppyGallery(x,axes,v,inline=false){
  const prefix={fin:'fin',tone:'tone',pattern:'pat',base:'base'};
