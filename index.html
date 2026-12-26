@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="tr"><head><script>
 (function(){
-  const VER = "1.30";
+  const VER = "1.31";
   if (localStorage.getItem("exodex_app_ver") !== VER) {
     localStorage.setItem("exodex_app_ver", VER);
     if ("caches" in window) caches.keys().then(ks => ks.forEach(k => caches.delete(k)));
@@ -207,7 +207,7 @@ window._picsLoaded = 0;
     "js/pics_extra3.js?v=107",
     "js/pics_extra4.js?v=118",
     "js/pics_extra5.js?v=128",
-    "js/pics_extra6.js?v=130"
+    "js/pics_extra6.js?v=131"
   ];
   files.forEach(f => {
     const s = document.createElement("script");
@@ -14568,7 +14568,7 @@ function bettaSex(){
  return '<div class="bGrid">'+[[11,'Dişi'],[10,'Erkek']].map(([n,label])=>'<div>'+bettaPhoto(n,label)+'<b>'+label+'</b></div>').join('')+'</div>'+desc('İki beyaz beta örneği. Fotoğrafa dokunarak büyüt. Yüzgeç uzunluğu tek başına cinsiyeti göstermez.');
 }
 function bettaGallery(x,axes,v,inline=false){
- const photos={fin:[8,'a0',13,'a14',4,17,35,'a2','a3'],tone:['a4',15,31,10,'a9','a12','a13'],pattern:[35,30,4,5,'a10','a11','a6'],extra:['a7','a8']};
+ const photos={fin:[8,'a0',13,'a14',4,17,35,'a2','a3'],tone:['a4',15,31,10,'a9','a12','a13'],pattern:['a15',30,'a16',5,'a10','a11','a6'],extra:['a7','a8']};
  const hints={'pattern2':'Açık kenar kuşağı örneği'};
  const group=([k,title,opts])=>'<section class="morphAxis bAxis" data-axis="'+k+'"><h3>'+esc(title)+'</h3><div class="bGrid">'+opts.map(([label,detail,tag],i)=>{
   const n=photos[k][i],hint=hints[k+i];
