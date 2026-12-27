@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="tr"><head><script>
 (function(){
-  const VER = "1.74";
+  const VER = "1.75";
   if (localStorage.getItem("exodex_app_ver") !== VER) {
     localStorage.setItem("exodex_app_ver", VER);
     if ("caches" in window) caches.keys().then(ks => ks.forEach(k => caches.delete(k)));
@@ -209,7 +209,7 @@ window._picsLoaded = 0;
     if (!pid || loaded.has(pid) || loading.has(pid)) return;
     loading.add(pid);
     const s = document.createElement('script');
-    s.src = 'js/p/' + pid + '.js?v=' + ((globalThis.PIC_VER && globalThis.PIC_VER[pid]) || '174');
+    s.src = 'js/p/' + pid + '.js?v=' + ((globalThis.PIC_VER && globalThis.PIC_VER[pid]) || '175');
     s.async = true;
     s.onload = function(){ loading.delete(pid); loaded.add(pid); globalThis._hydrateImgs(); };
     s.onerror = function(){ loading.delete(pid); };
@@ -233,7 +233,7 @@ window._picsLoaded = 0;
       const v = globalThis.pictures && globalThis.pictures[k];
       if (v) { im.src = v; im.removeAttribute('data-pk'); continue; }
       if (!k) continue;
-      if (!io || im.closest('dialog') || im.classList.contains('uncut') || i < 12) {
+      if (!io || im.closest('dialog') || im.closest('.beta22') || im.closest('details[open]') || im.classList.contains('uncut') || i < 16) {
         globalThis._ensurePic(k);
       } else if (!im._obs) {
         im._obs = 1;
@@ -241,10 +241,12 @@ window._picsLoaded = 0;
       }
     }
   }
+  document.addEventListener('toggle', scanImgs, true);
+  document.addEventListener('click', () => setTimeout(scanImgs, 30), true);
   const mo = typeof MutationObserver !== 'undefined' ? new MutationObserver(scanImgs) : null;
   if (mo) document.addEventListener('DOMContentLoaded', () => { mo.observe(document.body, { childList: true, subtree: true }); scanImgs(); });
 })();
-</script><script src="js/pics_index.js?v=174"></script><script>(function(){ if(globalThis.PIC_INDEX){ const s=document.createElement('script'); s.src='js/p/p000.js?v='+(globalThis.PIC_VER?.p000||'174'); s.async=true; s.onload=()=>globalThis._hydrateImgs?.(); document.head.appendChild(s); } })();</script>
+</script><script src="js/pics_index.js?v=175"></script><script>(function(){ if(globalThis.PIC_INDEX){ const s=document.createElement('script'); s.src='js/p/p000.js?v='+(globalThis.PIC_VER?.p000||'175'); s.async=true; s.onload=()=>globalThis._hydrateImgs?.(); document.head.appendChild(s); } })();</script>
 </head><body>
 <div id="exoSplash" style="position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 25%,#123528,#07130f 75%);color:#e6f7ef;font-family:system-ui,-apple-system,sans-serif;transition:opacity .55s ease,transform .55s ease">
  <canvas id="exoSplashCvs" width="260" height="190" style="width:260px;height:190px;max-width:82vw"></canvas>
@@ -14763,8 +14765,7 @@ function sexPanel(x){
  const [f,m,hint]=info,ref=x.bio?.sex&&!sexGuide[x.id]?[x.bio.label,x.bio.source]:x.edition?[x.scope,x.source]:sexRefs[x.section==='ants'?'ants':x.id];
  const part=(who,txt)=>`<div><b>${who}</b><p>${esc(txt)}</p></div>`;
  const gal=x.id==='beta'?bettaSex():sexGallery(x);
- const photo=!gal&&photoCredits[x.id]&&!['neon','tiger','beta'].includes(x.id);
- const _cs=(hasPic("sexm_"+x.pic)&&hasPic("sexf_"+x.pic)?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px"><button type="button" data-do="zoomSex:sexm_${esc(x.pic)}" style="display:block;width:100%;padding:0;text-align:center">${rawPic("sexm_"+x.pic,"sexSq")}<small style="display:block;text-align:center;margin-top:4px;font-weight:700">Erkek (♂) 🔍</small></button><button type="button" data-do="zoomSex:sexf_${esc(x.pic)}" style="display:block;width:100%;padding:0;text-align:center">${rawPic("sexf_"+x.pic,"sexSq")}<small style="display:block;text-align:center;margin-top:4px;font-weight:700">Dişi (♀) 🔍</small></button></div>`:hasPic("sex_"+x.pic)?`<button type="button" data-do="zoomSex:sex_${esc(x.pic)}" style="display:block;width:100%;padding:0;margin-bottom:8px;text-align:center">${rawPic("sex_"+x.pic,"sexSq")}<small style="display:block;text-align:center;margin-top:4px">Üstte: Erkek (♂) · Altta: Dişi (♀) 🔍</small></button>`:""); return fold('Dişi–erkek ayrımı',(gal||_cs)+(f?`<div class="dimorphism">${part('Dişi',f)}${part('Erkek',m)}</div>`:'')+
+ const _cs=(hasPic("sexm_"+x.pic)&&hasPic("sexf_"+x.pic)?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px"><button type="button" data-do="zoomSex:sexm_${esc(x.pic)}" style="display:block;width:100%;padding:0;text-align:center">${rawPic("sexm_"+x.pic,"sexSq")}<small style="display:block;text-align:center;margin-top:4px;font-weight:700">Erkek (♂) 🔍</small></button><button type="button" data-do="zoomSex:sexf_${esc(x.pic)}" style="display:block;width:100%;padding:0;text-align:center">${rawPic("sexf_"+x.pic,"sexSq")}<small style="display:block;text-align:center;margin-top:4px;font-weight:700">Dişi (♀) 🔍</small></button></div>`:hasPic("sex_"+x.pic)?`<button type="button" data-do="zoomSex:sex_${esc(x.pic)}" style="display:block;width:100%;padding:0;margin-bottom:8px;text-align:center">${rawPic("sex_"+x.pic,"sexSq")}<small style="display:block;text-align:center;margin-top:4px">Üstte: Erkek (♂) · Altta: Dişi (♀) 🔍</small></button>`:""); const photo=!gal&&!_cs&&photoCredits[x.id]&&!['neon','tiger','beta'].includes(x.id); return fold('Dişi–erkek ayrımı',(gal||_cs)+(f?`<div class="dimorphism">${part('Dişi',f)}${part('Erkek',m)}</div>`:'')+
  note(hint)+(photo?photoPanel(x.id):'')+(ref?guideSource({scope:ref[0],source:ref[1]}):'')+desc('Emin değilsen birey kaydında “Bilinmiyor” seçebilirsin.'));
 }
 const waterLabels={'GH':'Genel sertlik · GH','KH':'Karbonat sertliği · KH','Nitrit':'Nitrit · NO₂⁻','Nitrat':'Nitrat · NO₃⁻','Fosfat':'Fosfat · PO₄','TDS':'Çözünmüş katılar · TDS','Oksijen':'Çözünmüş oksijen','CO₂':'Karbondioksit · CO₂'};
@@ -15126,7 +15127,7 @@ function extraCompare(list,r){
  for(const [k,t] of [['life','Yaşam süresi'],['breeding','Üreme davranışı']])if(list.some(x=>x.bio?.[k]))out+=r(t,x=>x.bio?.[k]||'—');
  return out+more.filter(([key])=>list.some(x=>x.plus?.[key])).map(([key,t])=>r(t,x=>x.plus?.[key]||'—')).join('');
 }
-</script><script src="js/chunk_12.js?v=174"></script>
+</script><script src="js/chunk_12.js?v=175"></script>
 
 <script>
 if ("serviceWorker" in navigator) {
