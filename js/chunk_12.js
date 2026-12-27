@@ -5,7 +5,9 @@ const main=$('#main'), head=$('#head'), nav=$('#nav'), modal=$('dialog');
 const esc=t=>String(t??'').replace(/[&<>"']/g,a=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[a]));
 const svg=(key,cl='')=>`<svg class="${cl}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[key]||icons.Leaf}</svg>`;
 const pic=(k,cl='')=>display23.has(k)?(display23.get(k)?rawPic(display23.get(k),cl):'<span class="noFish23" aria-label="Görsel bekleniyor">'+svg('Fish')+'</span>'):rawPic(k,cl);
-const rawPic=(k,cl='')=>`<img loading="lazy" alt="" class="${cl}" src="${esc(String(k).startsWith('data:image/jpeg;base64,')?k:globalThis.pictures?.[k]||'assets/'+k+(String(k).endsWith('.jpg')?'':'.webp'))}">`;
+const hasPic=k=>Boolean(globalThis.pictures?.[k]||globalThis.PIC_INDEX?.[k]);
+const _phImg="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3Crect width='1' height='1' fill='%23123528' fill-opacity='.16'/%3E%3C/svg%3E";
+const rawPic=(k,cl='')=>{const s=String(k);if(s.startsWith('data:image/'))return `<img loading="lazy" alt="" class="${cl}" src="${esc(s)}">`;const v=globalThis.pictures?.[k];if(v)return `<img loading="lazy" alt="" class="${cl}" src="${esc(v)}">`;if(globalThis.PIC_INDEX?.[k]){return `<img data-pk="${esc(k)}" loading="lazy" alt="" class="${cl}" src="${_phImg}">`;}return `<img loading="lazy" alt="" class="${cl}" src="${esc('assets/'+k+(s.endsWith('.jpg')?'':'.webp'))}">`;};
 const button=(op,html,cl='',name='')=>`<button type="button" data-do="${esc(op)}" class="${cl}"${name?' aria-label="'+esc(name)+'"':''}>${html}</button>`;
 const icon=(op,key,name)=>button(op,svg(key),'icon',name);
 const action=(op,t,ic='',cl='primary')=>button(op,(ic?svg(ic):'')+esc(t),cl);
@@ -2191,9 +2193,10 @@ pages.profile=()=>setPage('Profil',block(`<div class="hstack">${pic(state.avatar
  title('Verilerim')+stack(row('backup','Yedek indir','Download',state.lastBackup?'Son yedek · '+timeString(state.lastBackup):'Henüz yedek alınmadı')+row('restore','Yedekten yükle','Upload'))+desc('0.51.0 · Exodex. Verilerin güvenle saklanır. Görseller temsilidir.'),4,icon('settings','Menu','Ayarlar'),'',true);
 Object.assign(handlers,{
  zoomSex(k){
-  const src=globalThis.pictures?.[k];if(!src)return;
+  if(!hasPic(k))return;
   const lbl=k.startsWith('sexm_')?'Erkek (♂)':k.startsWith('sexf_')?'Dişi (♀)':'Dişi–Erkek Ayrımı';
-  dialog(lbl,`<img src="${src}" style="width:100%;height:auto;border-radius:14px;display:block">`,null);
+  dialog(lbl,rawPic(k,'uncut'),null);
+  globalThis._ensurePic?.(k);setTimeout(()=>globalThis._hydrateImgs?.(),20);
  },
  authModal(){showAuthModal()},
  setLang(k){state.lang=k;persist();applyLang();toast('Dil: '+(langNames[k]||k));modal.close();render(true);},

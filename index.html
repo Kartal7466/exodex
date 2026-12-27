@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="tr"><head><script>
 (function(){
-  const VER = "1.73";
+  const VER = "1.74";
   if (localStorage.getItem("exodex_app_ver") !== VER) {
     localStorage.setItem("exodex_app_ver", VER);
     if ("caches" in window) caches.keys().then(ks => ks.forEach(k => caches.delete(k)));
@@ -192,36 +192,59 @@ details>h3{margin-top:14px}
 .fishHero img{width:100%!important;height:auto!important;aspect-ratio:4/3!important;max-height:none!important;object-fit:cover!important;border-radius:15px!important}
 .thumb span,.atlasRow span,.speciesRow span{min-width:0;flex:1;overflow-wrap:break-word;word-break:normal;line-height:1.28}
 @media(max-width:440px){.thumb img,.atlasRow img,.speciesRow img,.thumb .wholeFish{width:92px!important;height:69px!important;max-width:92px!important;max-height:69px!important}.atlasRow,.speciesRow{font-size:14px!important;gap:10px!important}}
-</style><script>
+.sexSq{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block}</style><script>
 globalThis.pictures = globalThis.pictures || {};
 window._picsLoaded = 0;
-(function loadPicsAsync(){
-  const files = [
-    "js/pics_0.js?v=60",
-    "js/pics_1.js?v=60",
-    "js/pics_2.js?v=60",
-    "js/pics_3.js?v=60",
-    "js/pics_4.js?v=60",
-    "js/pics_extra.js?v=84",
-    "js/pics_extra2.js?v=97",
-    "js/pics_extra3.js?v=107",
-    "js/pics_extra4.js?v=118",
-    "js/pics_extra5.js?v=128",
-    "js/pics_extra6.js?v=140","js/pics_extra7.js?v=152",
-    "js/pics_extra8.js?v=164",
-    "js/pics_extra9.js?v=173"
-  ];
-  files.forEach(f => {
-    const s = document.createElement("script");
-    s.src = f; s.async = false;
-    s.onload = () => {
-      window._picsLoaded++;
-      try { if (typeof render === "function") render(true); } catch {}
-    };
+(function(){
+  const loading = new Set(), loaded = new Set();
+  globalThis._hydrateImgs = function(){
+    const imgs = document.querySelectorAll('img[data-pk]');
+    for (let i = 0; i < imgs.length; i++) {
+      const im = imgs[i], k = im.getAttribute('data-pk'), v = globalThis.pictures && globalThis.pictures[k];
+      if (v) { im.src = v; im.removeAttribute('data-pk'); }
+    }
+  };
+  globalThis._ensurePic = function(k){
+    const pid = globalThis.PIC_INDEX && globalThis.PIC_INDEX[k];
+    if (!pid || loaded.has(pid) || loading.has(pid)) return;
+    loading.add(pid);
+    const s = document.createElement('script');
+    s.src = 'js/p/' + pid + '.js?v=' + ((globalThis.PIC_VER && globalThis.PIC_VER[pid]) || '174');
+    s.async = true;
+    s.onload = function(){ loading.delete(pid); loaded.add(pid); globalThis._hydrateImgs(); };
+    s.onerror = function(){ loading.delete(pid); };
     document.head.appendChild(s);
-  });
+  };
+  const io = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver(entries => {
+    for (let i = 0; i < entries.length; i++) {
+      if (!entries[i].isIntersecting) continue;
+      const im = entries[i].target, k = im.getAttribute('data-pk');
+      io.unobserve(im);
+      if (!k) continue;
+      const v = globalThis.pictures && globalThis.pictures[k];
+      if (v) { im.src = v; im.removeAttribute('data-pk'); }
+      else globalThis._ensurePic(k);
+    }
+  }, { rootMargin: '450px 0px' }) : null;
+  function scanImgs() {
+    const imgs = document.querySelectorAll('img[data-pk]');
+    for (let i = 0; i < imgs.length; i++) {
+      const im = imgs[i], k = im.getAttribute('data-pk');
+      const v = globalThis.pictures && globalThis.pictures[k];
+      if (v) { im.src = v; im.removeAttribute('data-pk'); continue; }
+      if (!k) continue;
+      if (!io || im.closest('dialog') || im.classList.contains('uncut') || i < 12) {
+        globalThis._ensurePic(k);
+      } else if (!im._obs) {
+        im._obs = 1;
+        io.observe(im);
+      }
+    }
+  }
+  const mo = typeof MutationObserver !== 'undefined' ? new MutationObserver(scanImgs) : null;
+  if (mo) document.addEventListener('DOMContentLoaded', () => { mo.observe(document.body, { childList: true, subtree: true }); scanImgs(); });
 })();
-</script>
+</script><script src="js/pics_index.js?v=174"></script><script>(function(){ if(globalThis.PIC_INDEX){ const s=document.createElement('script'); s.src='js/p/p000.js?v='+(globalThis.PIC_VER?.p000||'174'); s.async=true; s.onload=()=>globalThis._hydrateImgs?.(); document.head.appendChild(s); } })();</script>
 </head><body>
 <div id="exoSplash" style="position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 25%,#123528,#07130f 75%);color:#e6f7ef;font-family:system-ui,-apple-system,sans-serif;transition:opacity .55s ease,transform .55s ease">
  <canvas id="exoSplashCvs" width="260" height="190" style="width:260px;height:190px;max-width:82vw"></canvas>
@@ -259,7 +282,7 @@ window._picsLoaded = 0;
   if(done)return;
   t++;
   const elap=Date.now()-t0,pl=window._picsLoaded||0;
-  const allReady=(ready&&pl>=6&&elap>=5500)||(elap>=11000);
+  const allReady=(ready&&pl>=1&&elap>=1200)||(elap>=3000);
   const target=allReady?100:Math.min(92,16+(pl/6)*70+(elap/5500)*10);
   pct+=allReady?Math.max(1.2,(100-pct)*0.10):Math.max(0.22,(target-pct)*0.045);
   if(pct>100)pct=100;
@@ -14088,7 +14111,7 @@ function unifiedCard(x,linked,fav){
  (x.basin?freshSection(x):'');
  const spSex=sexPanel(x);
  const noVisualSex=rich?.sex&&/dışarıdan.*ayrım.*(zor|yok|belirsiz|mümkün değil|güvenilir değil)|ayırt edilemez|belirgin değil|gözle.*ayrım/i.test(rich.sex);
- const _sexImg=(globalThis.pictures?.["sexm_"+x.pic]&&globalThis.pictures?.["sexf_"+x.pic]?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px"><button type="button" data-do="zoomSex:sexm_${esc(x.pic)}" style="display:block;width:100%;padding:0;text-align:center"><img src="${globalThis.pictures["sexm_"+x.pic]}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block"><small style="display:block;text-align:center;margin-top:4px;font-weight:700">Erkek (♂) 🔍</small></button><button type="button" data-do="zoomSex:sexf_${esc(x.pic)}" style="display:block;width:100%;padding:0;text-align:center"><img src="${globalThis.pictures["sexf_"+x.pic]}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block"><small style="display:block;text-align:center;margin-top:4px;font-weight:700">Dişi (♀) 🔍</small></button></div>`:globalThis.pictures?.["sex_"+x.pic]?`<button type="button" data-do="zoomSex:sex_${esc(x.pic)}" style="display:block;width:100%;padding:0;margin-bottom:8px;text-align:center"><img src="${globalThis.pictures["sex_"+x.pic]}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;display:block"><small style="display:block;text-align:center;margin-top:4px">Üstte: Erkek (♂) · Altta: Dişi (♀) 🔍</small></button>`:""); const sex=plant?'':(spSex||((rich?.sex||_sexImg)?fold("Dişi–erkek ayrımı",_sexImg+(rich?.sex?lines(rich.sex):"")+(noVisualSex&&!_sexImg?note('Bu türde dışarıdan görsel cinsiyet ayrımı güvenilir değildir; bu nedenle dişi–erkek fotoğrafı gösterilmez.'):'')):""));
+ const _sexImg=(hasPic("sexm_"+x.pic)&&hasPic("sexf_"+x.pic)?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px"><button type="button" data-do="zoomSex:sexm_${esc(x.pic)}" style="display:block;width:100%;padding:0;text-align:center">${rawPic("sexm_"+x.pic,"sexSq")}<small style="display:block;text-align:center;margin-top:4px;font-weight:700">Erkek (♂) 🔍</small></button><button type="button" data-do="zoomSex:sexf_${esc(x.pic)}" style="display:block;width:100%;padding:0;text-align:center">${rawPic("sexf_"+x.pic,"sexSq")}<small style="display:block;text-align:center;margin-top:4px;font-weight:700">Dişi (♀) 🔍</small></button></div>`:hasPic("sex_"+x.pic)?`<button type="button" data-do="zoomSex:sex_${esc(x.pic)}" style="display:block;width:100%;padding:0;margin-bottom:8px;text-align:center">${rawPic("sex_"+x.pic,"sexSq")}<small style="display:block;text-align:center;margin-top:4px">Üstte: Erkek (♂) · Altta: Dişi (♀) 🔍</small></button>`:""); const _sexGal=sexGallery(x); const _sexVis=_sexGal||_sexImg; const sex=plant?'':(spSex||((rich?.sex||_sexVis)?fold("Dişi–erkek ayrımı",_sexVis+(rich?.sex?lines(rich.sex):"")+(noVisualSex&&!_sexVis?note('Bu türde dışarıdan görsel cinsiyet ayrımı güvenilir değildir; bu nedenle dişi–erkek fotoğrafı gösterilmez.'):'')):""));
  const mark=lines(spSex&&!plant?rich?.sex:null);
  const brood=[rich?.breed||g?.breeding,x.bio?.breeding,x.river?broodNotes[x.river.cycle][0]:null].filter(Boolean);
  if(brood.length&&p.cycle&&/yumurta|üreme|çiftleş|doğur|yavru/i.test(p.cycle)&&!brood.includes(p.cycle))brood.push(p.cycle);
@@ -14594,11 +14617,11 @@ function morphPhoto(key,label){
  return button('morphPhoto:'+key+':'+label,rawPic(key)+'<small class="ai22">YZ · Temsili</small>'+svg('Search'),'bPhoto',label+' · Görseli büyüt');
 }
 function morphAxisHtml(id,k,title,opts){
- const hasPics=opts.some((_,i)=>pictures['morph24_'+id+'_'+k+'_'+i]);
+ const hasPics=opts.some((_,i)=>hasPic('morph24_'+id+'_'+k+'_'+i));
  if(!hasPics)return '<section class="morphAxis bAxis" data-axis="'+esc(k)+'"><h3>'+esc(title)+'</h3><div class="chips">'+opts.map(([label,,color],i)=>button('chooseForm:'+k+':'+i,(typeof color==='string'&&color.startsWith('#')?'<i style="background:'+esc(color)+'"></i>':'')+esc(label),'chip')).join('')+'</div><p class="hint"></p></section>';
  return '<section class="morphAxis bAxis" data-axis="'+esc(k)+'"><h3>'+esc(title)+'</h3><div class="bGrid">'+opts.map(([label,detail,color],i)=>{
   const mk='morph24_'+id+'_'+k+'_'+i;
-  return '<article>'+(pictures[mk]?morphPhoto(mk,label):'')+button('chooseForm:'+k+':'+i,(typeof color==='string'&&color.startsWith('#')?'<i style="background:'+esc(color)+'"></i>':'')+esc(label),'chip')+desc(detail||'')+'</article>';
+  return '<article>'+(hasPic(mk)?morphPhoto(mk,label):'')+button('chooseForm:'+k+':'+i,(typeof color==='string'&&color.startsWith('#')?'<i style="background:'+esc(color)+'"></i>':'')+esc(label),'chip')+desc(detail||'')+'</article>';
  }).join('')+'</div></section>';
 }
 function guppyGallery(x,axes,v,inline=false){
@@ -14722,7 +14745,7 @@ function sexInfo(x){
 function sexKeyFor(id){return id==='mantidae'?'mantis':id}
 function sexTile(id,who,label){
  const sk=sexKeyFor(id),k='sex24_'+sk+'_'+who;
- if(!pictures[k])return '';
+ if(!hasPic(k))return '';
  const meta=globalThis.sex24Credits?.[sk]?.[who];
  const ai=!meta||meta.ai;
  return '<div>'+button('sexPhoto:'+sk+':'+who+':'+label,rawPic(k)+(ai?'<small class="ai22">YZ · Temsili</small>':'')+svg('Search'),'bPhoto',label+' · Görseli büyüt')+'<b>'+esc(label)+'</b></div>';
@@ -14741,7 +14764,7 @@ function sexPanel(x){
  const part=(who,txt)=>`<div><b>${who}</b><p>${esc(txt)}</p></div>`;
  const gal=x.id==='beta'?bettaSex():sexGallery(x);
  const photo=!gal&&photoCredits[x.id]&&!['neon','tiger','beta'].includes(x.id);
- const _cs=(globalThis.pictures?.["sexm_"+x.pic]&&globalThis.pictures?.["sexf_"+x.pic]?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px"><button type="button" data-do="zoomSex:sexm_${esc(x.pic)}" style="display:block;width:100%;padding:0;text-align:center"><img src="${globalThis.pictures["sexm_"+x.pic]}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block"><small style="display:block;text-align:center;margin-top:4px;font-weight:700">Erkek (♂) 🔍</small></button><button type="button" data-do="zoomSex:sexf_${esc(x.pic)}" style="display:block;width:100%;padding:0;text-align:center"><img src="${globalThis.pictures["sexf_"+x.pic]}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block"><small style="display:block;text-align:center;margin-top:4px;font-weight:700">Dişi (♀) 🔍</small></button></div>`:globalThis.pictures?.["sex_"+x.pic]?`<button type="button" data-do="zoomSex:sex_${esc(x.pic)}" style="display:block;width:100%;padding:0;margin-bottom:8px;text-align:center"><img src="${globalThis.pictures["sex_"+x.pic]}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;display:block"><small style="display:block;text-align:center;margin-top:4px">Üstte: Erkek (♂) · Altta: Dişi (♀) 🔍</small></button>`:""); return fold('Dişi–erkek ayrımı',_cs+gal+(f?`<div class="dimorphism">${part('Dişi',f)}${part('Erkek',m)}</div>`:'')+
+ const _cs=(hasPic("sexm_"+x.pic)&&hasPic("sexf_"+x.pic)?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px"><button type="button" data-do="zoomSex:sexm_${esc(x.pic)}" style="display:block;width:100%;padding:0;text-align:center">${rawPic("sexm_"+x.pic,"sexSq")}<small style="display:block;text-align:center;margin-top:4px;font-weight:700">Erkek (♂) 🔍</small></button><button type="button" data-do="zoomSex:sexf_${esc(x.pic)}" style="display:block;width:100%;padding:0;text-align:center">${rawPic("sexf_"+x.pic,"sexSq")}<small style="display:block;text-align:center;margin-top:4px;font-weight:700">Dişi (♀) 🔍</small></button></div>`:hasPic("sex_"+x.pic)?`<button type="button" data-do="zoomSex:sex_${esc(x.pic)}" style="display:block;width:100%;padding:0;margin-bottom:8px;text-align:center">${rawPic("sex_"+x.pic,"sexSq")}<small style="display:block;text-align:center;margin-top:4px">Üstte: Erkek (♂) · Altta: Dişi (♀) 🔍</small></button>`:""); return fold('Dişi–erkek ayrımı',(gal||_cs)+(f?`<div class="dimorphism">${part('Dişi',f)}${part('Erkek',m)}</div>`:'')+
  note(hint)+(photo?photoPanel(x.id):'')+(ref?guideSource({scope:ref[0],source:ref[1]}):'')+desc('Emin değilsen birey kaydında “Bilinmiyor” seçebilirsin.'));
 }
 const waterLabels={'GH':'Genel sertlik · GH','KH':'Karbonat sertliği · KH','Nitrit':'Nitrit · NO₂⁻','Nitrat':'Nitrat · NO₃⁻','Fosfat':'Fosfat · PO₄','TDS':'Çözünmüş katılar · TDS','Oksijen':'Çözünmüş oksijen','CO₂':'Karbondioksit · CO₂'};
@@ -15103,7 +15126,7 @@ function extraCompare(list,r){
  for(const [k,t] of [['life','Yaşam süresi'],['breeding','Üreme davranışı']])if(list.some(x=>x.bio?.[k]))out+=r(t,x=>x.bio?.[k]||'—');
  return out+more.filter(([key])=>list.some(x=>x.plus?.[key])).map(([key,t])=>r(t,x=>x.plus?.[key]||'—')).join('');
 }
-</script><script src="js/chunk_12.js?v=89"></script>
+</script><script src="js/chunk_12.js?v=174"></script>
 
 <script>
 if ("serviceWorker" in navigator) {
