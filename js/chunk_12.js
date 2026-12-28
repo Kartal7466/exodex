@@ -7,7 +7,7 @@ const svg=(key,cl='')=>`<svg class="${cl}" viewBox="0 0 24 24" fill="none" strok
 const pic=(k,cl='')=>display23.has(k)?(display23.get(k)?rawPic(display23.get(k),cl):'<span class="noFish23" aria-label="Görsel bekleniyor">'+svg('Fish')+'</span>'):rawPic(k,cl);
 const hasPic=k=>Boolean(globalThis.pictures?.[k]||globalThis.PIC_INDEX?.[k]);
 const _phImg="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3Crect width='1' height='1' fill='%23123528' fill-opacity='.16'/%3E%3C/svg%3E";
-const rawPic=(k,cl='')=>{const s=String(k);if(s.startsWith('data:image/'))return `<img loading="lazy" alt="" class="${cl}" src="${esc(s)}">`;const v=globalThis.pictures?.[k];if(v)return `<img loading="lazy" alt="" class="${cl}" src="${esc(v)}">`;if(globalThis.PIC_INDEX?.[k]){return `<img data-pk="${esc(k)}" loading="lazy" alt="" class="${cl}" src="${_phImg}">`;}return `<img loading="lazy" alt="" class="${cl}" src="${esc('assets/'+k+(s.endsWith('.jpg')?'':'.webp'))}">`;};
+const rawPic=(k,cl='')=>{const s=String(k);if(s.startsWith('sea175_')||s.startsWith('morph24_clown_'))cl+=' seaSquare';if(s.startsWith('data:image/'))return `<img loading="lazy" alt="" class="${cl}" src="${esc(s)}">`;const v=globalThis.pictures?.[k];if(v)return `<img loading="lazy" alt="" class="${cl}" src="${esc(v)}">`;if(globalThis.PIC_INDEX?.[k]){return `<img data-pk="${esc(k)}" loading="lazy" alt="" class="${cl}" src="${_phImg}">`;}return `<img loading="lazy" alt="" class="${cl}" src="${esc('assets/'+k+(s.endsWith('.jpg')?'':'.webp'))}">`;};
 const button=(op,html,cl='',name='')=>`<button type="button" data-do="${esc(op)}" class="${cl}"${name?' aria-label="'+esc(name)+'"':''}>${html}</button>`;
 const icon=(op,key,name)=>button(op,svg(key),'icon',name);
 const action=(op,t,ic='',cl='primary')=>button(op,(ic?svg(ic):'')+esc(t),cl);
@@ -2278,6 +2278,82 @@ Object.assign(handlers,{
  },'Yedeği yükle')}
 });
 addModules();registerCards();registerAtlas();registerFieldGuide();installOceanPages();pages.shells=shellPage;pages.reader=readerPage;pages.findings=findingPage;
+// Gemini marine artwork, supplied in 2x2 sheets. Preserve the original image bank.
+const marineArt175 = {
+ "morph24_clown_line_0": "p095",
+ "morph24_clown_line_1": "p095",
+ "morph24_clown_line_2": "p095",
+ "morph24_clown_line_3": "p095",
+ "morph24_clown_line_4": "p095",
+ "sea175_ref_amphiprion_clarkii": "p095",
+ "sea175_ref_premnas_biaculeatus": "p095",
+ "sea175_ref_amphiprion_percula": "p095",
+ "sea175_ref_amphiprion_perideraion": "p095",
+ "sea175_ref_amphiprion_frenatus": "p095",
+ "sea175_ref_amphiprion_polymnus": "p095",
+ "sea175_ref_amphiprion_sebae": "p095",
+ "sea175_ex_yellowtang": "p096",
+ "sea175_ref_acanthurus_achilles": "p096",
+ "sea175_ref_acanthurus_coeruleus": "p096",
+ "sea175_ref_ctenochaetus_binotatus": "p096",
+ "sea175_ref_acanthurus_nigroris": "p096",
+ "sea175_ref_ctenochaetus_striatus": "p096",
+ "sea175_ref_ctenochaetus_hawaiiensis": "p096",
+ "sea175_ref_acanthurus_lineatus": "p096",
+ "sea175_ref_acanthurus_triostegus": "p096",
+ "sea175_ref_zebrasoma_desjardinii": "p096",
+ "sea175_ref_acanthurus_chirurgus": "p096",
+ "sea175_ref_acanthurus_tristis": "p096",
+ "sea175_ref_acanthurus_nigricans": "p096",
+ "sea175_ref_paracanthurus_hepatus": "p096",
+ "sea175_ref_ctenochaetus_strigosus": "p096",
+ "sea175_ref_acanthurus_nigrofuscus": "p096",
+ "sea175_ref_naso_lopezi": "p097",
+ "sea175_ref_acanthurus_pyroferus": "p097",
+ "sea175_ref_naso_lituratus": "p097",
+ "sea175_ref_acanthurus_olivaceus": "p097",
+ "sea175_ref_acanthurus_leucosternon": "p097",
+ "sea175_ref_acanthurus_japonicus": "p097",
+ "sea175_ref_zebrasoma_xanthurum": "p097",
+ "sea175_ref_zebrasoma_veliferum": "p097",
+ "sea175_ref_zebrasoma_scopas": "p097",
+ "sea175_ref_acanthurus_sohal": "p097",
+ "sea175_ref_acanthurus_tennenti": "p097",
+ "sea175_ref_acanthurus_thompsoni": "p097",
+ "sea175_ref_ctenocheatus_tominiensis": "p097",
+ "sea175_ref_naso_unicornis": "p097",
+ "sea175_ref_naso_vlamingii": "p097",
+ "sea175_ref_acanthurus_maculiceps": "p097",
+ "sea175_ref_acanthurus_xanthopterus": "p097",
+ "sea175_ex_watchman": "p098",
+ "sea175_ref_priolepis_nocturna": "p098",
+ "sea175_ref_gobiodon_acicularis": "p098",
+ "sea175_ref_cryptocentrus_pavoninoides": "p098",
+ "sea175_ref_lythrypnus_dalli": "p098",
+ "sea175_ref_coryphopterus_glaucofraenum": "p098",
+ "sea175_ref_gobiodon_citrinus": "p098",
+ "sea175_ref_amblygobius_rainfordi": "p098",
+ "sea175_ref_amblyeleotris_diagonalis": "p098",
+ "sea175_ref_valenciennea_puellaris": "p098",
+ "sea175_ref_stonogobiops_dracula": "p098",
+ "sea175_ref_eviota_pellucida": "p098",
+ "sea175_ref_elacatinus_multifasciatus": "p098",
+ "sea175_ref_gobiodon_atrangulatus": "p098",
+ "sea175_ref_amblygobius_hectori": "p098"
+};
+if(globalThis.PIC_INDEX){
+ Object.assign(globalThis.PIC_INDEX,marineArt175);
+ for(const fish of species){
+  const key='sea175_'+fish.id;
+  if(!Object.hasOwn(marineArt175,key))continue;
+  fish.pic=key;
+  fish.aiArt=true;
+  fish.photoInfo='Yapay zekâ · Temsili çizim';
+  delete fish.credit;
+  delete fish.illustrates;
+  fullPics.add(key);
+ }
+}
 async function start(){
  const original=await load();
  state=original?checkData(original,catalog):initialData();

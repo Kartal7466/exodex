@@ -192,6 +192,7 @@ details>h3{margin-top:14px}
 .fishHero img{width:100%!important;height:auto!important;aspect-ratio:4/3!important;max-height:none!important;object-fit:cover!important;border-radius:15px!important}
 .thumb span,.atlasRow span,.speciesRow span{min-width:0;flex:1;overflow-wrap:break-word;word-break:normal;line-height:1.28}
 @media(max-width:440px){.thumb img,.atlasRow img,.speciesRow img,.thumb .wholeFish{width:92px!important;height:69px!important;max-width:92px!important;max-height:69px!important}.atlasRow,.speciesRow{font-size:14px!important;gap:10px!important}}
+.fishHero img.seaSquare,.bPhoto img.seaSquare{aspect-ratio:1!important;object-fit:contain!important}.thumb img.seaSquare{height:auto!important;aspect-ratio:1!important;max-height:92px!important;max-width:92px!important;object-fit:contain!important}
 .sexSq{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block}</style><script>
 globalThis.pictures = globalThis.pictures || {};
 window._picsLoaded = 0;
@@ -15140,7 +15141,7 @@ function extraCompare(list,r){
  for(const [k,t] of [['life','Yaşam süresi'],['breeding','Üreme davranışı']])if(list.some(x=>x.bio?.[k]))out+=r(t,x=>x.bio?.[k]||'—');
  return out+more.filter(([key])=>list.some(x=>x.plus?.[key])).map(([key,t])=>r(t,x=>x.plus?.[key]||'—')).join('');
 }
-</script><script src="js/chunk_12.js?v=175b"></script>
+</script><script src="js/chunk_12.js?v=175c"></script>
 
 <script>
 if (location.protocol!=="file:" && "serviceWorker" in navigator) {
