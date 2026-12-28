@@ -2359,7 +2359,27 @@ const marineArt175 = {
  "sea175_ref_valenciennea_wardii": "p099",
  "sea175_ref_signigobius_biocellatus": "p099",
  "sea175_ref_amblyeleotris_wheeleri": "p099",
- "sea175_ref_stonogobiops_yasha": "p099"
+ "sea175_ref_stonogobiops_yasha": "p099",
+ "sea175_ref_gobiodon_okinawae": "p100",
+ "sea175_ref_priolepis_aureoviridis": "p100",
+ "sea175_ref_diademichthys_lineatus": "p100",
+ "sea175_ref_discordipinna_griessingeri": "p100",
+ "sea175_ex_lawn": "p100",
+ "sea175_ref_acanthemblemaria_spinosa": "p100",
+ "sea175_ref_ecsenius_bicolor": "p100",
+ "sea175_ref_ecsenius_namiyei": "p100",
+ "sea175_ref_meiacanthus_nigrolineatus": "p100",
+ "sea175_ref_atrosalarias_fuscus": "p100",
+ "sea175_ref_enchelyurus_flavipes": "p100",
+ "sea175_ref_meiacanthus_bundoon": "p100",
+ "sea175_ref_meiacanthus_oualanensis": "p100",
+ "sea175_ref_malacoctenus_boehlkei": "p100",
+ "sea175_ref_cirripectes_stigmaticus": "p100",
+ "sea175_ref_meiacanthus_mossambicus": "p100",
+ "sea175_ref_ecsenius_lineatus": "p100",
+ "sea175_ref_ecsenius_midas": "p100",
+ "sea175_ref_scartella_cristata": "p100",
+ "sea175_ref_crossosalarias_macrospilus": "p100"
 };
 if(globalThis.PIC_INDEX){
  Object.assign(globalThis.PIC_INDEX,marineArt175);
