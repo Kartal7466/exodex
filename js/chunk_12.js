@@ -749,9 +749,9 @@ pages.calc=(tabIdx=0)=>{
 pages.sim=()=>{
  const t=current()||{width:27,depth:27,height:27,water:0,type:0,stock:[]};
  const simState=scene.simState||(scene.simState={
-  habType:0,shape:0,water:0,w:'',d:'',h:'',
-  waterLvl:0,sub:'Yok',subH:'',
-  decor:'Yok',woodCount:0,rockCount:0,autoSpin:false,
+  habType:0,shape:0,water:0,w:45,d:27,h:30,
+  waterLvl:.85,sub:'Dere kumu',subH:4,
+  decor:'Kaya + Kök',woodCount:1,rockCount:4,autoSpin:false,
   species:[],
   yaw:-0.58,pitch:0.36,zoom:1
  });
@@ -875,25 +875,46 @@ pages.sim=()=>{
   en:['Forest Creek · 45P','Explore the 3D sample aquarium','Back to setup'],
   de:['Waldbach · 45P','3D-Beispielaquarium ansehen','Zurück zur Planung']
  })[state.lang]||['Orman Deresi · 45P','Örnek akvaryumu 3D keşfet','Kuruluma dön'];
- setPage('3D Kurulum Simülasyonu',contextPicker()+
-  (isAquaHab?'<div id="forestLink" class="card" style="padding:5px 10px;margin-bottom:12px">'+row('openForest45',forestText[0],'Fish',forestText[1])+'</div>':'')+
-  `<div class="card" style="padding:10px;margin-bottom:12px"><canvas id="sim3d" width="480" height="300" style="width:100%;height:auto;border-radius:12px;background:radial-gradient(circle at 30% 15%,#163228,#07110d);touch-action:none;cursor:grab"></canvas>`+
+ const useBench=isAquaHab&&simState.shape===0&&!simState.classic;
+ const benchSoils=['Silis kum','Dere kumu','Siyah bazalt','Aktif toprak','Mercan kumu','Yok'];
+ const labels=({
+  en:['Tank studio','Environment and tank shape','Classic view','Open saved layout','Illustrative fish and plants are separate from your species list.'],
+  de:['Aquarienplanung','Umgebung und Beckenform','Klassische Ansicht','Gespeicherten Entwurf öffnen','Beispielfische und Pflanzen sind unabhängig von der Artenliste.']
+ })[state.lang]||['Tank Atölyesi','Ortam ve tank biçimi','Klasik görünüm','Kayıtlı planı aç','Modeldeki balık ve bitkiler örnektir. Canlı listene otomatik eklenmez.'];
+ const layouts=state.spaces.filter(s=>s.tankDesign);
+ const plans='<select '+(layouts.length?'':'hidden ')+'id="layoutPicker" style="margin:10px 0" aria-label="'+labels[3]+'"><option value="">'+labels[3]+'</option>'+layouts.map((s,i)=>'<option value="'+i+'">'+esc(s.name)+'</option>').join('')+'</select>';
+ const preview=`<div class="card" style="padding:10px;margin-bottom:12px"><canvas id="sim3d" width="480" height="300" style="width:100%;height:auto;border-radius:12px;background:radial-gradient(circle at 30% 15%,#163228,#07110d);touch-action:none;cursor:grab"></canvas>`+
   `<div class="chips" style="margin-top:8px">${[['iso','Sol Üst 3D'],['front','Önden'],['top','Üstten'],['zout','− Uzaklaştır'],['zin','+ Yakınlaştır'],['zreset','1×'],['auto',simState.autoSpin?'Durdur':'Döndür']].map(([k,l])=>button('simCam:'+k,l,k==='auto'&&simState.autoSpin?'chip on':'chip')).join('')}</div>`+
-  `${desc('Sürükleyerek döndür · İki parmakla veya +/− ile yakınlaştır.')}</div>`+
+  `${desc('Sürükleyerek döndür · İki parmakla veya +/− ile yakınlaştır.')}</div>`;
+ setPage('3D Kurulum Simülasyonu',
+  (useBench?'<iframe id="tankBench" title="'+labels[0]+'" style="width:100%;height:695px;display:block;border:none;border-radius:14px;background:white"></iframe>'+plans+
+   '<details style="margin:12px 0"><summary style="cursor:pointer;font-weight:650;padding:8px 0">'+labels[1]+'</summary>':contextPicker()+preview)+
   block(`<form id="sim">
    ${duo(select('habType','1. Yaşam alanı türü',habitats.slice(0,6),simState.habType,true),waterSelectHtml)}
    ${select('shape','Form / Şekil (Köşeli veya Köşesiz)',shapeOpts,simState.shape,true)}
-   ${dimHtml}
+   <div ${useBench?"hidden":""}>${dimHtml}
    ${select('sub','Taban malzemesi',Object.keys(activeSubs),simState.sub)}
    ${isLandHab?decimal('subH','Taban yüksekliği (cm)',simState.subH,'min="0" max="25"'):duo(decimal('subH','Taban yüksekliği (cm)',simState.subH,'min="0" max="25"'),decimal('waterPct','Su doluluğu (%)',Math.round(simState.waterLvl*100),'min="0" max="100"'))}
    ${select('decor','Dekor / Hardscape',decorOpts,simState.decor)}
    ${duo(field('woodCount','Dal / Kök sayısı (0-6)',simState.woodCount,'number','min="0" max="6"'),field('rockCount','Kaya sayısı (0-8)',simState.rockCount,'number','min="0" max="8"'))}
-  </form><div id="answer"></div>`)+
+  </div></form><div id="answer" ${useBench?"hidden":""}></div>`)+
+  (isAquaHab&&simState.shape===0?action('simSwitch',labels[useBench?2:0],'Box','secondary'):'')+
+  (useBench?'</details>'+desc(labels[4]):'')+
   `<h2 class="sec" id="simCount">Simülasyondaki canlılar ve bitkiler</h2>`+
   action('simPickSpecies','Canlı veya bitki ekle','Plus')+
   `<div id="simChips" style="margin:8px 0"></div>`+
   `<div id="simVerdict"></div>`+
-  duo(action('simClear','Listeyi temizle','RotateCcw','secondary'),action('newSim','Plan olarak kaydet','Copy')),3);
+  duo(action('simClear','Listeyi temizle','RotateCcw','secondary'),action('newSim','Plan olarak kaydet','Copy'))+
+  (isAquaHab?'<div id="forestLink" class="card" style="padding:5px 10px;margin-bottom:12px">'+row('openForest45',forestText[0],'Fish',forestText[1])+'</div>':''),3);
+ handlers.simSwitch=()=>{simState.classic=!simState.classic;render(true)};
+ const picker=$('#layoutPicker');
+ if(picker)picker.onchange=()=>{if(picker.value)handlers.loadSimLayout(+picker.value)};
+ handlers.loadSimLayout=i=>{
+  const plan=state.spaces.filter(s=>s.tankDesign)[i],v=plan.tankDesign;
+  Object.assign(simState,{tankDesign:v,w:v.w,d:v.d,h:v.h,waterLvl:v.fill/100,water:plan.water||0,
+   sub:benchSoils[v.soil],subH:v.layer,species:(plan.stock||[]).map(x=>({id:x.id,qty:+x.count||1}))});
+  render(true)
+ };
 
  handlers.openForest45=()=>{
   if(!isAquaHab||simState.water!==0||document.getElementById('forest45'))return;
@@ -984,6 +1005,10 @@ pages.sim=()=>{
    return render(true);
   }
   simState.water=+v.water??simState.water;
+  if(useBench&&e?.target?.name==='water'){
+   const target=$('#tankBench')?.contentWindow;
+   target?.postMessage({channel:'exodex-tank',op:'showFish',data:simState.water===0},'*')
+  }
   const forestLink=document.getElementById('forestLink');if(forestLink)forestLink.hidden=simState.water!==0;
   simState.w=v.width===''?'':Math.max(0,number(v.width)||0);
   simState.d=simState.shape===0?(v.depth===''?'':Math.max(0,number(v.depth)||0)):simState.w;
@@ -1015,6 +1040,30 @@ pages.sim=()=>{
 
  // Akıcı 60fps 3D Perspektif Motoru (Gerçek cm ölçeği, yakınlaştırma, çok dallı kökler, yüksek detaylı canlılar)
  if(window._simRaf){cancelAnimationFrame(window._simRaf);window._simRaf=0;}
+ const editor=$('#tankBench');
+ if(editor){
+  const onMessage=e=>{
+   if(!editor.isConnected||e.source!==editor.contentWindow||e.data?.channel!=='exodex-tank')return;
+   const {op,data:v}=e.data;
+   if(op==='height'&&Number.isFinite(v))editor.style.height=Math.max(280,Math.min(1300,v))+'px';
+   if(op!=='ready'&&op!=='change')return;
+   if(!v||![v.w,v.d,v.h,v.layer,v.fill].every(Number.isFinite)||!benchSoils[v.soil]||!Array.isArray(v.items)||v.items.length>38)return;
+   const wc=v.items.filter(x=>x.kind===1).length,rc=v.items.filter(x=>x.kind===0).length;
+   const decor=wc?(rc?'Kaya + Kök':'Sadece Kök'):(rc?'Sadece Kaya':'Yok');
+   const sub=benchSoils[v.soil];
+   Object.assign(simState,{tankDesign:v,w:v.w,d:v.d,h:v.h,subH:v.layer,waterLvl:v.fill/100,woodCount:wc,rockCount:rc,sub,decor});
+   const form=$('#sim');
+   for(const [k,n] of Object.entries({width:v.w,depth:v.d,height:v.h,waterPct:v.fill,subH:v.layer,sub,woodCount:wc,rockCount:rc,decor}))form.elements[k].value=n;
+   renderSpeciesSection()
+  };
+  addEventListener('message',onMessage);
+  const cleanup=new MutationObserver(()=>{if(!editor.isConnected){removeEventListener('message',onMessage);cleanup.disconnect()}});
+  cleanup.observe(main,{childList:true,subtree:true});
+  const seed={...simState.tankDesign,w:+simState.w||45,d:+simState.d||27,h:+simState.h||30,
+   fill:simState.waterLvl*100,layer:+simState.subH||0,soil:benchSoils.indexOf(simState.sub)};
+  editor.src='Exodex-Atolye.html?embed=1&lang='+encodeURIComponent(state.lang||'tr')+(simState.water===0?'':'&fish=off')+'#'+encodeURIComponent(JSON.stringify(seed));
+  return
+ }
  const cvs=$('#sim3d');
  const ctx=cvs&&cvs.getContext?cvs.getContext('2d'):null;
  if(ctx){
@@ -1746,11 +1795,16 @@ Object.assign(handlers,{
    id:uid(),tab:1,phase:'Plan',type:s.habType??0,water:s.water??0,
    name:`${habitats[s.habType??0]} Planı (${s.w}×${s.d}×${s.h})`,
    width:String(s.w),depth:String(s.d),height:String(s.h),net:'',
+   tankDesign:s.habType===0&&s.shape===0&&!s.classic&&s.tankDesign?structuredClone(s.tankDesign):undefined,
    pic:'hab'+(s.habType??0),photo:'',notes:`Taban: ${s.sub} (${s.subH} cm)`,
    stock:(s.species||[]).map(e=>({uid:uid(),id:e.id,count:e.qty||1,mode:'Kesin',notes:'Simülasyondan eklendi'})),
    equipment:[],targets:{}
   };
   state.spaces.push(newPlan);persist();toast('Simülasyon otomatik olarak Planlara kaydedildi!');
+  if(newPlan.tankDesign){
+   const select=$('#layoutPicker');select.hidden=false;
+   select.add(new Option(newPlan.name,String(select.options.length-1)))
+  }
  },
  target(k){const t=current(),a=t.targets[k]||[];dialog('Kişisel hedef',note('Bu aralığı yalnızca sen belirlersin. İki alanı boş bırakarak kaldırabilirsin.')+duo(decimal('low','Alt sınır',a[0]),decimal('high','Üst sınır',a[1])),v=>{
  if(!v.low&&!v.high){delete t.targets[k];return}if(!(number(v.low)<=number(v.high)))throw Error('İki sınırı da sırayla yaz.');t.targets[k]=[+v.low,+v.high]

@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Exodex • Tank Atölyesi</title>
+<style>
+@font-face{font-family:M;src:url(data:font/woff2;base64,LATEXT) format('woff2');font-weight:200 800;unicode-range:U+0100-024F}
+@font-face{font-family:M;src:url(data:font/woff2;base64,LATMAIN) format('woff2');font-weight:200 800;unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
+*{box-sizing:border-box}body{--line:#dbe3e7;--ink:#1a313d;--soft:#536c7c;--acc:#006f64;--sel:#dff3ee;background:#e9eff2;color:var(--ink);font:600 13px M,system-ui,sans-serif;margin:0;padding:25px 18px;min-height:100vh;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit;cursor:pointer}button,select,.field{display:inline-flex;gap:7px;align-items:center;justify-content:center;min-height:34px;background:white;border-radius:7px;border:1px solid var(--line);padding:0 11px;white-space:nowrap}
+button{font-weight:680}button:hover:not(:disabled){color:#006957;background:#e9f5f3}button:disabled{opacity:.37;cursor:default}button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--sel);color:var(--acc);font-weight:800}button svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+#desk{width:min(100%,978px);min-width:0;background:white;border:1px solid #cdd8df;box-shadow:0 14px 46px #13384412,0 3px 6px #12344306;border-radius:16px;overflow:hidden}
+header,.row,.brand,.logo,.seg,.bar,.tools,.add,.foot,.tabs{display:flex;align-items:center}
+header,.row,.bar,.foot,.tools{justify-content:space-between}header{padding:13px 18px;border-bottom:1px solid var(--line)}.brand{gap:12px;font-weight:800;letter-spacing:-.7px;font-size:19px}.logo{color:white;background:var(--acc);width:32px;height:32px;justify-content:center;border-radius:9px}.logo svg{width:25px;height:25px}.brand span{border-left:1px solid var(--line);padding-left:13px;font-size:15px;letter-spacing:-.2px;font-weight:660;color:#3e5765}
+.seg{gap:2px}.seg button{border:0;padding:0 9px;background:transparent;border-radius:6px}
+button.compact{width:34px;padding:0}.rule{display:block;width:1px;height:19px;background:var(--line);margin:0 7px}
+button.accent{background:var(--acc);color:white;border-color:var(--acc);padding:0 14px;margin-left:6px}
+button.accent:hover:not(:disabled){background:#07574d;color:white}
+main{display:grid;grid-template-columns:minmax(0,1fr) 286px}.workspace{min-width:0;display:flex;flex-direction:column}.bar,.tools{padding:8px 12px;font-size:12px;gap:4px}.bar{border-bottom:1px solid var(--line)}
+#port{position:relative;overflow:hidden;flex:1;min-height:375px;background:radial-gradient(ellipse at 45% 68%,#fff,#f5f9fc 72%,#e7eef3);isolation:isolate}
+#port canvas,#dims{position:absolute;inset:0;width:100%;height:100%}#port canvas{cursor:grab;touch-action:none}#port canvas:active{cursor:grabbing}#dims{pointer-events:none;overflow:hidden}
+#warning,#tip{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:#153e47f2;color:#fff;border-radius:9px;max-width:95%;width:max-content;padding:8px 12px;font-size:12px;pointer-events:none}
+#warning{bottom:34%}.tools{border-top:1px solid var(--line)}.add{gap:6px}.add button{padding:0 10px}.add svg{color:var(--acc)}
+#status{font-size:11px;line-height:1.35;color:var(--soft);text-align:right}
+aside{border-left:1px solid var(--line);min-width:0}.tabs{border-bottom:1px solid var(--line);height:51px;gap:15px;padding:0 17px}.tabs button{position:relative;background:transparent;border-radius:0;border:0;color:var(--soft);font-weight:740;font-size:13px;height:100%;padding:0 3px}
+.tabs button[aria-pressed=true]{background:transparent;color:var(--acc)}.tabs button[aria-pressed=true]::after{content:'';position:absolute;bottom:-1px;background:var(--acc);height:3px;border-radius:10px;left:0;right:0}#badge{font-size:11px;border-radius:6px;background:#eef2f4;color:var(--soft);padding:2px 6px}
+.panel{padding:16px 18px;display:grid;align-content:start;gap:16px}
+label,.caption{display:block;font-size:12px;font-weight:700}.caption{color:var(--soft);font-weight:600}
+select{min-width:0;font-size:13px;height:36px;max-width:100%;width:100%;padding-left:9px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.cols.two{grid-template-columns:1fr 1fr}.cols label{font-size:11.6px;color:var(--soft)}
+.field{color:var(--ink);font-weight:750;cursor:text;gap:0;width:100%;margin-top:6px;padding:0 7px;font-size:13px;background:#fbfcfd}.field small{margin-left:2px;font-weight:600;color:#718791;font-size:10px}.field:focus-within{border-color:var(--acc)}
+input[type=number]{cursor:text;appearance:textfield;-moz-appearance:textfield;min-width:0;outline:0;border:0;background:transparent;padding:0;width:100%;height:32px}input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=range]{width:100%;margin:3px 0 0;accent-color:var(--acc);height:17px;display:block}
+output{font-size:12px;color:var(--acc);font-weight:780}
+.row>.field{width:68px;height:30px;min-height:30px;margin:0}
+hr{width:100%;height:1px;background:var(--line);border:0;margin:0}
+.switch{display:flex;align-items:center;gap:7px;cursor:pointer}
+.switch input{accent-color:var(--acc);width:16px;height:16px;margin:0}
+.btns{display:flex;gap:6px}.btns button{flex:1;font-size:12px;padding:0 7px}.danger{color:#b33c34}
+.foot{background:#f7fafb;border-top:1px solid var(--line);padding:12px 18px;gap:12px}.metric{min-width:100px;display:flex;flex-direction:column;font-size:11px;font-weight:650;color:var(--soft);gap:2px}.metric strong{font-size:17px;letter-spacing:-.35px;color:var(--ink);font-weight:780}.metric:nth-child(2) strong{color:var(--acc)}.measure{display:flex;gap:25px}.help{font-size:11px;font-weight:540;color:var(--soft);max-width:320px;line-height:1.5}
+#objectInfo,#empty{font-size:12px;color:var(--soft);line-height:1.6}#objectInfo{margin:0}
+[hidden]{display:none!important}
+#items .itemActions{display:flex;gap:6px}.itemActions select{flex:1}
+#saved{font-size:11px;color:var(--acc)}
+@media(max-width:920px){#status{display:none}main{grid-template-columns:minmax(0,1fr) 266px}.bar,.tools{padding:7px}.seg button{padding:0 7px}.seg button.compact{width:30px}.rule{margin:0 3px}.measure{gap:15px}.metric{min-width:93px}.help{max-width:240px}}
+@media(max-width:765px){
+body{padding:9px;min-height:auto}#desk{max-width:545px;border-radius:12px}header{padding:9px 10px}.brand{font-size:16px;gap:7px}.logo{width:28px;height:28px}.brand span{display:none}.seg .rule{margin:0 2px}.actions{gap:0}
+button.accent{font-size:12px;padding:0 9px;margin-left:4px}
+main{display:flex;flex-direction:column}#port{min-height:clamp(218px,64vw,302px);flex:0 0 auto}aside{border:0;border-top:1px solid var(--line)}.bar{padding:5px 7px}.bar .seg button{font-size:11.5px;padding:0 6px;min-height:32px}.bar .seg{gap:0}.bar button svg{width:16px}.tabs{height:41px;gap:18px;padding:0 13px}.tools{padding:6px 8px}.add{gap:4px}.add button{padding:0 7px;gap:4px;font-size:11.5px;min-height:32px}.add button svg{width:16px}.tools .seg button{min-height:31px}
+.panel{padding:10px 13px 13px;gap:10px;grid-template-columns:1fr 1fr;column-gap:16px}.panel>.span,.panel>hr,.panel>.cols,.panel>p{grid-column:1/-1}.panel>hr{display:none}.field{margin-top:4px}
+.foot{padding:9px 13px}.measure{width:100%;justify-content:space-between;gap:6px}.metric{min-width:0;font-size:10px}.metric strong{font-size:15px}.foot{display:block}.help{display:block;line-height:1.3;max-width:none;font-size:10px;margin-top:6px}
+#items{gap:10px}#items .btns{grid-column:1/-1}.row>.field{width:58px}
+#tankSet>div:first-child,#soilWrap{display:flex;align-items:center;gap:10px;justify-content:space-between}
+#tankSet select{max-width:64%;height:33px;min-height:33px}.panel .row{gap:4px}
+}
+@media(max-width:456px){#views button svg{display:none}#views button[data-view=iso] svg{display:inline}#views button{font-size:11px}.add button{padding:0 6px}.add button svg{height:15px;width:15px}.panel{column-gap:9px}.row>.field{width:55px;padding:0 5px}.metric strong{font-size:14px}.cols label{font-size:11px}.tools .seg{gap:0}}
+@media(max-width:360px){.add button{gap:2px;padding:0 5px}.bar,.tools{padding:5px 4px}.bar .seg button{padding:0 5px}.seg button.compact{width:28px}#views button[data-view=iso] svg{display:none}.brand{font-size:14px}.panel{padding:9px;column-gap:6px}.panel .row{font-size:11px}.tools .add button span{display:none}}
+html.embedded body{padding:0;background:white;display:block}html.embedded #desk{border:none;border-radius:0;box-shadow:none;max-width:none}html.embedded header{padding:5px 9px}html.embedded .logo{display:none}html.embedded .brand{font-size:13px;color:var(--acc)}html.embedded #port{min-height:clamp(196px,61vw,273px)}
+
+#bclear{font-size:11px;gap:4px;padding:0 7px}#bclear svg{width:15px}
+html.embedded .tabs{height:38px;padding:0 8px;gap:9px}html.embedded .tabs #saved{margin-left:auto;font-size:10px}html.embedded .tabs #bclear,html.embedded .tabs #breset{height:30px;min-height:30px;padding:0 3px}html.embedded .tabs #bclear{font-size:11px;color:var(--acc)}
+html.embedded .tabs #bclear svg{display:none}html.embedded .tabs #breset{width:24px}html.embedded .panel{gap:7px 10px;padding:7px 10px}html.embedded .foot{padding:6px 10px}
+html.embedded #port{min-height:clamp(193px,56vw,245px)}
+@media(max-width:379px){.logo,#bsave svg{display:none}html.embedded .tabs #saved{display:none}html.embedded .tabs #bclear{margin-left:auto}.tools .add button span{display:inline}.tools .add{gap:3px}.tools .add button{gap:3px;padding:0 4px}.tools .add button svg{width:13px}.actions .rule{display:none}}
+@media(max-width:343px){.tools .add button svg{display:none}html.embedded .brand{font-size:11px}.actions button.compact{width:25px}button.accent{padding:0 6px}.tabs{gap:7px}.panel{padding:8px}.foot{padding:7px}.metric strong{font-size:12px}.row>.field{width:48px}.panel .row{font-size:10px}}
+</style></head>
+<body><div id="desk">
+<header><div class="brand"><div class="logo"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round"><path d="m3 9 13-6 13 6v14l-13 6-13-6zM3 9l13 6 13-6M16 15v14M3 15l13 6 13-6"/></svg></div><b id="name">Exodex</b><span data-t="title"></span></div><div id="file" class="seg actions"></div></header>
+<main><section class="workspace"><div class="bar"><div class="seg" id="views"></div><div class="seg" id="camera"></div></div>
+<div id="port"><canvas id="canvas"></canvas><svg id="dims" aria-hidden="true"></svg><div id="tip" hidden></div><div id="warning" hidden>WebGL 2 destekleyen bir tarayıcıda aç.</div></div>
+<div class="tools"><div class="add" id="add"></div><span id="status"></span><div class="seg" id="display"></div></div>
+</section>
+<aside><div class="tabs"><button id="tankTab" data-t="tank"></button><button id="objTab"><span data-t="obj"></span><span id="badge"></span></button></div>
+<div class="panel" id="tankSet"></div><div class="panel" id="items" hidden></div></aside></main>
+<div class="foot"><div class="measure" id="measure"></div><span class="help" data-t="info"></span></div>
+</div>
+<input id="load" type="file" accept=".json,application/json" hidden>
+<script>window.addEventListener('error',()=>{document.getElementById('warning').hidden=false},{once:true});</script>
+<script>BUNDLE</script></body></html>
