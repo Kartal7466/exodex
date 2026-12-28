@@ -5,7 +5,7 @@
   if (localStorage.getItem("exodex_app_ver") !== VER) {
     localStorage.setItem("exodex_app_ver", VER);
     if ("caches" in window) caches.keys().then(ks => ks.forEach(k => caches.delete(k)));
-    if ("serviceWorker" in navigator) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister()));
+    if (location.protocol!=="file:" && "serviceWorker" in navigator) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister()));
   }
 })();
 </script><meta charset="utf-8">
@@ -217,7 +217,7 @@ window._picsLoaded = 0;
   };
   const io = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver(entries => {
     for (let i = 0; i < entries.length; i++) {
-      if (!entries[i].isIntersecting) continue;
+      if (!entries[i].isIntersecting || !entries[i].target.isConnected) continue;
       const im = entries[i].target, k = im.getAttribute('data-pk');
       io.unobserve(im);
       if (!k) continue;
@@ -226,27 +226,40 @@ window._picsLoaded = 0;
       else globalThis._ensurePic(k);
     }
   }, { rootMargin: '450px 0px' }) : null;
-  function scanImgs() {
-    const imgs = document.querySelectorAll('img[data-pk]');
-    for (let i = 0; i < imgs.length; i++) {
-      const im = imgs[i], k = im.getAttribute('data-pk');
-      const v = globalThis.pictures && globalThis.pictures[k];
-      if (v) { im.src = v; im.removeAttribute('data-pk'); continue; }
-      if (!k) continue;
-      if (!io || im.closest('dialog') || im.closest('.beta22') || im.closest('details[open]') || im.classList.contains('uncut') || i < 16) {
-        globalThis._ensurePic(k);
-      } else if (!im._obs) {
-        im._obs = 1;
-        io.observe(im);
-      }
-    }
+  function watch(im) {
+    const key=im.getAttribute('data-pk');
+    if(!key||!im.isConnected)return;
+    if(globalThis.pictures?.[key]){
+      im.src=globalThis.pictures[key];
+      im.removeAttribute('data-pk');
+      io?.unobserve(im);
+    }else if(!io||im.closest('dialog')||im.classList.contains('uncut')){
+      globalThis._ensurePic(key);
+    }else io.observe(im);
   }
-  document.addEventListener('toggle', scanImgs, true);
-  document.addEventListener('click', () => setTimeout(scanImgs, 30), true);
-  const mo = typeof MutationObserver !== 'undefined' ? new MutationObserver(scanImgs) : null;
-  if (mo) document.addEventListener('DOMContentLoaded', () => { mo.observe(document.body, { childList: true, subtree: true }); scanImgs(); });
+  function scan(node) {
+    if(node.nodeType!==1)return;
+    if(node.matches('img[data-pk]'))watch(node);
+    node.querySelectorAll('img[data-pk]').forEach(watch);
+  }
+  function init(){
+    if(typeof MutationObserver!=='undefined')new MutationObserver(records=>{
+      for(const rec of records){
+        for(const node of rec.removedNodes){
+          if(!io||node.nodeType!==1)continue;
+          if(node.matches('img'))io.unobserve(node);
+          node.querySelectorAll('img[data-pk]').forEach(im=>io.unobserve(im));
+        }
+        rec.addedNodes.forEach(scan);
+      }
+    }).observe(document.body,{childList:true,subtree:true});
+    scan(document.body);
+  }
+  document.addEventListener('toggle',e=>{if(e.target.open)scan(e.target)},true);
+  window.addEventListener('online',()=>scan(document.body));
+  document.addEventListener('DOMContentLoaded',init);
 })();
-</script><script src="js/pics_index.js?v=175"></script><script>(function(){ if(globalThis.PIC_INDEX){ const s=document.createElement('script'); s.src='js/p/p000.js?v='+(globalThis.PIC_VER?.p000||'175'); s.async=true; s.onload=()=>globalThis._hydrateImgs?.(); document.head.appendChild(s); } })();</script>
+</script><script src="js/pics_index.js?v=175"></script><script>if(globalThis.PIC_INDEX)globalThis._ensurePic('p_fw_beta');</script>
 </head><body>
 <div id="exoSplash" style="position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 25%,#123528,#07130f 75%);color:#e6f7ef;font-family:system-ui,-apple-system,sans-serif;transition:opacity .55s ease,transform .55s ease">
  <canvas id="exoSplashCvs" width="260" height="190" style="width:260px;height:190px;max-width:82vw"></canvas>
@@ -15127,10 +15140,10 @@ function extraCompare(list,r){
  for(const [k,t] of [['life','Yaşam süresi'],['breeding','Üreme davranışı']])if(list.some(x=>x.bio?.[k]))out+=r(t,x=>x.bio?.[k]||'—');
  return out+more.filter(([key])=>list.some(x=>x.plus?.[key])).map(([key,t])=>r(t,x=>x.plus?.[key]||'—')).join('');
 }
-</script><script src="js/chunk_12.js?v=175"></script>
+</script><script src="js/chunk_12.js?v=175b"></script>
 
 <script>
-if ("serviceWorker" in navigator) {
+if (location.protocol!=="file:" && "serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 }
 let _deferredPrompt = null;
