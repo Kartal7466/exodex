@@ -1,0 +1,62 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Exodex • Orman Deresi</title>
+<style>
+@font-face{font-family:M;src:url(data:font/woff2;base64,LATEXT) format('woff2');font-weight:200 800;unicode-range:U+0100-024F}
+@font-face{font-family:M;src:url(data:font/woff2;base64,LATMAIN) format('woff2');font-weight:200 800;unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
+*{box-sizing:border-box}body{margin:0;overflow:hidden;color:#f5fff7;background:#041e22;font:500 14px M,sans-serif;--accent:#c1f3a0;--pad:clamp(20px,3.4vw,68px);user-select:none}canvas,.shade{position:fixed;inset:0;width:100%;height:100%;touch-action:none}canvas{cursor:grab}canvas:active{cursor:grabbing}.shade{pointer-events:none;background:linear-gradient(#00181595,transparent 23%,transparent 69%,#031511df)}
+button{cursor:pointer;color:inherit;background:none;border:0;padding:0;font:inherit;display:flex;gap:8px;align-items:center;justify-content:center;min-width:42px;height:42px;border-radius:28px;transition:background .2s}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent)}button:hover{background:#ffffff17}svg{height:20px;width:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+header,footer{display:flex;align-items:center;justify-content:space-between;position:fixed;left:var(--pad);right:var(--pad);pointer-events:none}header{top:max(25px,env(safe-area-inset-top))}footer{bottom:max(33px,env(safe-area-inset-bottom));align-items:flex-end}
+header>*,footer>*{pointer-events:auto}
+.brand{font-size:25px;font-weight:800;letter-spacing:-1.1px;display:flex;gap:10px;align-items:center}.brand svg{width:40px;height:40px;color:var(--accent)}
+.glass{border:1px solid #e1ffe329;box-shadow:0 5px 25px #001c1426;backdrop-filter:blur(18px);background:#061e1da3}
+.row{display:flex;align-items:center;gap:6px}.pill{border-radius:32px;display:flex;padding:4px;align-items:center;gap:1px}.central{position:absolute;left:50%;transform:translateX(-50%)}.mode button{padding:0 16px;font-size:13px;font-weight:680;height:38px;color:#e4f1ef}.mode button svg{width:17px}.mode button[aria-pressed=true],#pause{background:var(--accent);color:#113b2a}
+#settings{font-size:13px;font-weight:700;padding:0 14px}#settings[aria-expanded=true]{background:var(--accent);color:#13391d}#full{border-radius:50%}.info{pointer-events:none;text-shadow:0 1px 20px #001a15a6}.info small{display:flex;align-items:center;gap:8px;letter-spacing:2px;font-size:11px;color:var(--accent);font-weight:800}
+.info small:before{content:'';height:7px;width:7px;border-radius:100%;background:currentColor;box-shadow:0 0 12px #b1f59e9c}
+h1{font-size:clamp(30px,3.25vw,56px);margin:6px 0 6px;font-weight:700;letter-spacing:-1.5px;line-height:1.14}.desc{font-size:14px;color:#ebf5ee;display:flex;align-items:center;gap:9px}.sep{height:19px;width:1px;background:#ffffff36;margin:0 4px}.desc .sep{height:13px}
+#panel{position:fixed;right:var(--pad);top:90px;max-height:calc(100dvh - 120px);overflow:auto;overscroll-behavior:contain;width:min(330px,calc(100% - 40px));padding:16px 22px 18px;border-radius:24px;background:#082322ed;box-shadow:0 12px 55px #02191240;scrollbar-width:thin}
+#panel h2{margin:0;font-size:19px}#panel h3{color:var(--accent);text-transform:uppercase;font-size:11px;letter-spacing:1.4px;margin:15px 0 10px}#panel p{color:#bcd0ca;font-size:12px;margin:14px 0 0;line-height:1.55}
+#panel label,.split{display:flex;align-items:center;justify-content:space-between;min-height:35px;font-weight:650}output{color:var(--accent);font-variant-numeric:tabular-nums}
+input{appearance:none;cursor:pointer;margin:0}input[type=range]{width:100%;height:5px;border-radius:4px;margin:6px 0 12px;background:linear-gradient(to right,var(--accent) var(--v),#375550 var(--v))}input[type=range]::-webkit-slider-thumb{appearance:none;width:16px;height:16px;background:#eeffec;border-radius:50%}
+input[type=checkbox]{height:22px;width:38px;border-radius:20px;background:#44635d;padding:3px}input[type=checkbox]:before{content:'';display:block;height:16px;width:16px;border-radius:50%;background:#fff}input:checked{background:var(--accent)}input:checked:before{transform:translateX(16px);background:#163f35}
+#load{position:fixed;inset:0;background:#0b2929;display:grid;place-content:center;text-align:center;gap:17px;z-index:10;padding:8%}#load .brand{justify-content:center}.ready #load,[hidden]{display:none!important}
+@media(max-width:900px){.playbar{left:auto;right:116px;transform:none}#settings span{display:none}#settings{padding:0}.mode button{padding:0 11px}}
+@media(max-width:710px){.shade{background:linear-gradient(#001815aa,transparent 25%,transparent 64%,#031511cd 90%)}.brand{font-size:21px;gap:6px}.brand svg{width:32px}header{top:max(15px,env(safe-area-inset-top))}.mode{top:54px}.mode button{font-size:12px;height:33px;white-space:nowrap}.info{position:absolute;bottom:68px}.info small{font-size:10px}.desc{font-size:12px}.playbar{position:static}.playbar button{min-width:37px}footer{bottom:max(20px,env(safe-area-inset-bottom))}#panel{top:67px;max-height:calc(100dvh - 85px)}.pill{padding:3px}footer button{height:38px;min-width:37px}}
+@media(max-height:500px){header{top:9px}.mode{top:0}.mode button{font-size:0;gap:0;padding:0}footer{bottom:10px}.info small,.desc{display:none}.info{position:static}h1{font-size:22px}.playbar{position:absolute;right:114px}#panel{top:58px;max-height:calc(100dvh - 64px)}}
+@media(max-width:510px) and (max-height:500px){.brand{font-size:0}.info{display:none}.playbar{position:static}}
+@media(max-width:390px){html[lang=de] .desc{font-size:10.5px;gap:5px}}
+@media(max-width:790px){html[lang=de] .mode button{padding:0 8px}}
+</style></head><body>
+<canvas id="tank" aria-label="Hengeli rasboralı 45P akvaryum. Sürükleyerek bakış açısını değiştir."></canvas><div class="shade"></div>
+<div id="load"><div class="brand">Exodex</div><span id="status">Akvaryum hazırlanıyor…</span></div>
+<header><div class="brand"><svg viewBox="0 0 40 40" stroke-width="2.6"><path d="M3 10C16 10 22 35 36 24M3 30C16 30 22 5 36 16M3 10Q10 20 3 30M36 16L39 20L36 24"/><circle cx="30" cy="19" r="1" fill="currentColor"/></svg>Exodex</div>
+<div class="pill glass central mode"><button data-mode="dawn" data-icon="rise">Şafak</button><button data-mode="day" aria-pressed="true" data-icon="sun">Gündüz</button><button data-mode="night" data-icon="moon">Gece</button></div>
+<div class="row"><button id="settings" aria-expanded="false" aria-controls="panel" class="glass" data-icon="sliders" title="Sahne ayarları"><span>Ayarlar</span></button><button class="glass" id="full" data-icon="expand" title="Tam ekran"></button></div></header>
+<footer><div class="info"><small>45P &nbsp; / &nbsp; TATLI SU</small><h1>Orman Deresi</h1><div class="desc">36,45 L brüt<i class="sep"></i><span id="stat">12 Hengeli rasbora</span></div></div>
+<div class="pill glass central playbar"><button id="pause" title="Duraklat" data-icon="pause"></button><button id="reset" title="Kamerayı sıfırla" data-icon="reset"></button><button id="capture" title="Fotoğraf kaydet" data-icon="cam"></button></div>
+<div class="pill glass"><button id="minus" title="Uzaklaştır" data-icon="minus"></button><i class="sep"></i><button id="plus" title="Yakınlaştır" data-icon="plus"></button></div></footer>
+<aside id="panel" class="glass" hidden><div class="split"><h2>Sahne ayarları</h2><button id="close" title="Kapat" data-icon="x"></button></div>
+<div id="range"></div><h3>Görüntü</h3><div id="checks"></div><p>45 × 27 × 30 cm • Temsili sahne. Balık sayısı bir stok önerisi değildir. Sürükleyerek bakış açısını değiştir, iki parmakla yakınlaştır.</p></aside>
+<script>
+const icons={rise:'M2 19h20 M5 16a7 7 0 0 1 14 0 M12 3v3 M3 7l2 2 M21 7l-2 2',sun:'M12 1v3M12 20v3M1 12h3M20 12h3M4 4l2 2M18 18l2 2M4 20l2-2M18 6l2-2M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0',moon:'M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z',sliders:'M3 7h4m5 0h9M3 17h9m5 0h4 M12 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0M17 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0',expand:'M3 9V3h6M15 3h6v6M3 15v6h6M15 21h6v-6',shrink:'M9 3v6H3M21 9h-6V3M9 21v-6H3M15 21v-6h6',pause:'M8 5v14M16 5v14',play:'M6 4v16l13-8Z',reset:'M3 10a9 9 0 1 1 1 7M3 3v7h7',cam:'M3 7h4l2-3h6l2 3h4v13H3ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',x:'M6 6l12 12M18 6L6 18',minus:'M5 12h14',plus:'M5 12h14M12 5v14'};
+function icon(k){return '<svg aria-hidden="true" viewBox="0 0 24 24" '+(k==='pause'?'style="stroke-width:4"':'')+'><path d="'+icons[k]+'"/></svg>'}
+document.querySelectorAll('[data-icon]').forEach(b=>{b.insertAdjacentHTML('afterbegin',icon(b.dataset.icon));if(b.title)b.setAttribute('aria-label',b.title)});
+document.getElementById('range').innerHTML=[['fish','Sürü büyüklüğü',24,12],['power','Işık şiddeti',150,100],['flow','Akıntı',200,100],['bloom','Parlama · Bloom',120,41]].map(([id,n,max,v])=>'<label for="'+id+'">'+n+'<output id="'+id+'Val"></output></label><input id="'+id+'" type="range" min="0" max="'+max+'" value="'+v+'">').join('');
+document.getElementById('checks').innerHTML=[['indirect','Dolaylı ışık'],['shadow','Gölgeler'],['normal','Yüzey detayları'],['beams','Işık huzmeleri'],['dust','Parçacıklar'],['eco','Pil tasarrufu']].map(([id,n])=>'<label>'+n+'<input type="checkbox" id="'+id+'" '+(id==='eco'?'':'checked')+'></label>').join('');
+const languageCode=new URLSearchParams(location.search).get('lang');
+const translations={
+en:['Forest Creek','Dawn','Day','Night','Settings','Scene settings','School size','Light intensity','Current','Bloom','Graphics','Indirect light','Shadows','Surface detail','Light shafts','Particles','Battery saver','45P   /   FRESHWATER','36.45 L gross','Hengeli rasboras','Resume','Pause','Reset camera','Save photo','Zoom out','Zoom in','Full screen','Close','45 × 27 × 30 cm • Sample scene. Fish counts are for display only. Drag to rotate and pinch to zoom.','Preparing the aquarium…','The aquarium could not start. Try a browser with WebGL 2 support.'],
+de:['Waldbach','Morgen','Tag','Nacht','Einstellungen','Szeneneinstellungen','Schwarmgröße','Lichtstärke','Strömung','Bloom','Darstellung','Indirektes Licht','Schatten','Oberflächendetails','Lichtstrahlen','Partikel','Energiesparmodus','45P   /   SÜSSWASSER','36,45 l brutto','Hengels Keilfleckbärblinge','Fortsetzen','Pause','Kamera zurücksetzen','Foto speichern','Verkleinern','Vergrößern','Vollbild','Schließen','45 × 27 × 30 cm • Beispielansicht. Die Anzahl der Fische ist keine Besatzempfehlung. Ziehen zum Drehen, mit zwei Fingern zoomen.','Aquarium wird vorbereitet…','Start fehlgeschlagen. Bitte einen Browser mit WebGL 2 verwenden.']
+}[languageCode];
+if(translations){
+ const el=(sel)=>document.querySelector(sel),L=translations;
+ document.documentElement.lang=languageCode;
+ document.title='Exodex • '+L[0];
+ const setText=(sel,value)=>{
+  const e=el(sel);[...e.childNodes].find(n=>n.nodeType===3).textContent=value;
+ };
+ ['h1','[data-mode=dawn]','[data-mode=day]','[data-mode=night]','#settings span','h2','label[for=fish]','label[for=power]','label[for=flow]','label[for=bloom]','h3','#checks label:nth-child(1)','#checks label:nth-child(2)','#checks label:nth-child(3)','#checks label:nth-child(4)','#checks label:nth-child(5)','#checks label:nth-child(6)','.info small','.desc'].forEach((k,i)=>setText(k,L[i]));
+ ['#pause','#reset','#capture','#minus','#plus','#full','#close'].forEach((k,i)=>{el(k).title=L[i+21];el(k).setAttribute('aria-label',L[i+21])});
+ el('#settings').title=L[5];el('#settings').setAttribute('aria-label',L[5]);el('#panel p').textContent=L[28];el('#tank').setAttribute('aria-label',L[0]+' • '+L[28]);el('#status').textContent=L[29];
+}
+window.addEventListener('error',()=>{document.getElementById('status').textContent=translations?.[30]||'Sahne başlatılamadı. WebGL 2 destekleyen bir tarayıcıda açmayı dene.'});
+</script><script>BUNDLE</script></body></html>

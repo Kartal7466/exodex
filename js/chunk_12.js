@@ -871,7 +871,12 @@ pages.sim=()=>{
    ?decimal('width','Çap (cm)',simState.w,'min="5" max="200"')
    :duo(decimal('width','En (cm)',simState.w,'min="5" max="300"'),decimal('depth','Derinlik (cm)',simState.d,'min="5" max="200"'))+decimal('height','Yükseklik (cm)',simState.h,'min="5" max="150"');
 
+ const forestText=({
+  en:['Forest Creek · 45P','Explore the 3D sample aquarium','Back to setup'],
+  de:['Waldbach · 45P','3D-Beispielaquarium ansehen','Zurück zur Planung']
+ })[state.lang]||['Orman Deresi · 45P','Örnek akvaryumu 3D keşfet','Kuruluma dön'];
  setPage('3D Kurulum Simülasyonu',contextPicker()+
+  (isAquaHab?'<div id="forestLink" class="card" style="padding:5px 10px;margin-bottom:12px">'+row('openForest45',forestText[0],'Fish',forestText[1])+'</div>':'')+
   `<div class="card" style="padding:10px;margin-bottom:12px"><canvas id="sim3d" width="480" height="300" style="width:100%;height:auto;border-radius:12px;background:radial-gradient(circle at 30% 15%,#163228,#07110d);touch-action:none;cursor:grab"></canvas>`+
   `<div class="chips" style="margin-top:8px">${[['iso','Sol Üst 3D'],['front','Önden'],['top','Üstten'],['zout','− Uzaklaştır'],['zin','+ Yakınlaştır'],['zreset','1×'],['auto',simState.autoSpin?'Durdur':'Döndür']].map(([k,l])=>button('simCam:'+k,l,k==='auto'&&simState.autoSpin?'chip on':'chip')).join('')}</div>`+
   `${desc('Sürükleyerek döndür · İki parmakla veya +/− ile yakınlaştır.')}</div>`+
@@ -890,6 +895,22 @@ pages.sim=()=>{
   `<div id="simVerdict"></div>`+
   duo(action('simClear','Listeyi temizle','RotateCcw','secondary'),action('newSim','Plan olarak kaydet','Copy')),3);
 
+ handlers.openForest45=()=>{
+  if(!isAquaHab||simState.water!==0||document.getElementById('forest45'))return;
+  const overlay=document.createElement('dialog'),back=document.createElement('button'),frame=document.createElement('iframe');
+  overlay.id='forest45';overlay.setAttribute('aria-label',forestText[0]);
+  overlay.style.cssText='position:fixed;inset:0;width:100vw;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;padding:0;border:none;border-radius:0;background:#082322;overflow:hidden;color:#efffee';
+  back.type='button';back.textContent='←  '+forestText[2];
+  back.style.cssText='display:block;height:42px;margin:0;padding:0 20px;border:0;font:inherit;font-weight:600;font-size:14px;background:transparent;color:#d7f5c8;cursor:pointer';
+  back.onclick=()=>overlay.close();
+  const n=simState.species.find(e=>e.id==='hengeli')?.qty;
+  frame.title=forestText[0];frame.allow='fullscreen';
+  frame.style.cssText='display:block;background:#082322;width:100%;height:calc(100% - 42px);border:none';
+  frame.src='Exodex-45P.html?lang='+encodeURIComponent(state.lang||'tr')+(n>0&&n<=24?'&n='+n:'');
+  overlay.append(back,frame);
+  overlay.onclose=()=>{frame.remove();overlay.remove()};
+  document.body.append(overlay);overlay.showModal();
+ };
  handlers.simCam=k=>{
   if(k==='front'){simState.yaw=0;simState.pitch=0.14;simState.autoSpin=false;}
   else if(k==='iso'){simState.yaw=-0.58;simState.pitch=0.36;simState.autoSpin=false;}
@@ -963,6 +984,7 @@ pages.sim=()=>{
    return render(true);
   }
   simState.water=+v.water??simState.water;
+  const forestLink=document.getElementById('forestLink');if(forestLink)forestLink.hidden=simState.water!==0;
   simState.w=v.width===''?'':Math.max(0,number(v.width)||0);
   simState.d=simState.shape===0?(v.depth===''?'':Math.max(0,number(v.depth)||0)):simState.w;
   simState.h=simState.shape===2?simState.w:(v.height===''?'':Math.max(0,number(v.height)||0));
@@ -1045,6 +1067,7 @@ pages.sim=()=>{
   }
   function draw(){
    if(!document.querySelector('#sim3d')){window._simRaf=0;return;}
+   if(document.getElementById('forest45')){window._simRaf=requestAnimationFrame(draw);return;}
    frame++;
    if(simState.autoSpin)simState.yaw+=0.003;
    const targetSub=number(simState.subH)||0;
