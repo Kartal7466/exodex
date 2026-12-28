@@ -2339,7 +2339,27 @@ const marineArt175 = {
  "sea175_ref_eviota_pellucida": "p098",
  "sea175_ref_elacatinus_multifasciatus": "p098",
  "sea175_ref_gobiodon_atrangulatus": "p098",
- "sea175_ref_amblygobius_hectori": "p098"
+ "sea175_ref_amblygobius_hectori": "p098",
+ "sea175_ref_stonogobiops_nematodes": "p099",
+ "sea175_ref_elacatinus_oceanops": "p099",
+ "sea175_ref_amblygobius_decussatus": "p099",
+ "sea175_ref_amblyeleotris_guttata": "p099",
+ "sea175_ref_amblyeleotris_randalli": "p099",
+ "sea175_ref_gobius_melanopus": "p099",
+ "sea175_ref_cryptocentrus_aurora": "p099",
+ "sea175_ref_elacatinus_puncticulatus": "p099",
+ "sea175_ref_trimma_cana": "p099",
+ "sea175_ref_amblygobius_phalaena": "p099",
+ "sea175_ref_valenciennea_sexguttata": "p099",
+ "sea175_ref_valenciennea_strigata": "p099",
+ "sea175_ref_valenciennea_helsdingenii": "p099",
+ "sea175_ref_valenciennea_longipinnis": "p099",
+ "sea175_ref_amblyeleotris_steinitzi": "p099",
+ "sea175_ref_ctenogobiops_tangaroai": "p099",
+ "sea175_ref_valenciennea_wardii": "p099",
+ "sea175_ref_signigobius_biocellatus": "p099",
+ "sea175_ref_amblyeleotris_wheeleri": "p099",
+ "sea175_ref_stonogobiops_yasha": "p099"
 };
 if(globalThis.PIC_INDEX){
  Object.assign(globalThis.PIC_INDEX,marineArt175);
