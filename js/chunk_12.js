@@ -2399,7 +2399,27 @@ const marineArt175 = {
  "sea175_ref_pomacanthus_imperator": "p101",
  "sea175_ref_pomacanthus_paru": "p101",
  "sea175_ref_apolemichthys_griffisi": "p101",
- "sea175_ref_pomacanthus_semicirculatus": "p101"
+ "sea175_ref_pomacanthus_semicirculatus": "p101",
+ "sea175_ref_pomacanthus_navarchus": "p102",
+ "sea175_ref_holacanthus_passer": "p102",
+ "sea175_ref_chaetodontoplus_meridithii": "p102",
+ "sea175_ref_holacanthus_ciliaris": "p102",
+ "sea175_ref_holacanthus_tricolor": "p102",
+ "sea175_ref_pygoplites_diacanthus": "p102",
+ "sea175_ref_chaetodontoplus_duboulayi": "p102",
+ "sea175_ref_genicanthus_semifasciatus": "p102",
+ "sea175_ref_apolemichthys_xanthurus": "p102",
+ "sea175_ref_centropyge_multifasciata": "p102",
+ "sea175_ref_centropyge_bicolor": "p102",
+ "sea175_ref_centropyge_deborae": "p102",
+ "sea175_ref_centropyge_aurantonotus": "p102",
+ "sea175_ref_centropyge_bispinosa": "p102",
+ "sea175_ref_centropyge_argi": "p102",
+ "sea175_ref_centropyge_eibli": "p102",
+ "sea175_ref_centropyge_loricula": "p102",
+ "sea175_ref_centropyge_vroliki": "p102",
+ "sea175_ref_centropyge_heraldi": "p102",
+ "sea175_ref_centropyge_tibicen": "p102"
 };
 if(globalThis.PIC_INDEX){
  Object.assign(globalThis.PIC_INDEX,marineArt175);
