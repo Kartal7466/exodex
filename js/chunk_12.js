@@ -2379,7 +2379,27 @@ const marineArt175 = {
  "sea175_ref_ecsenius_lineatus": "p100",
  "sea175_ref_ecsenius_midas": "p100",
  "sea175_ref_scartella_cristata": "p100",
- "sea175_ref_crossosalarias_macrospilus": "p100"
+ "sea175_ref_crossosalarias_macrospilus": "p100",
+ "sea175_ref_ophioblennius_atlanticus": "p101",
+ "sea175_ref_ecsenius_gravieri": "p101",
+ "sea175_ref_emblemaria_pandionis": "p101",
+ "sea175_ref_salarias_segmentatus": "p101",
+ "sea175_ref_salarias_ramosus": "p101",
+ "sea175_ref_meiacanthus_grammistes": "p101",
+ "sea175_ref_ecsenius_stigmatura": "p101",
+ "sea175_ref_ecsenius_bimaculatus": "p101",
+ "sea175_ref_pholidichthys_leucotaenia": "p101",
+ "sea175_ex_flame": "p101",
+ "sea175_ref_pomacanthus_annularis": "p101",
+ "sea175_ref_pomacanthus_asfur": "p101",
+ "sea175_ref_genicanthus_bellus": "p101",
+ "sea175_ref_holacanthus_bermudensis": "p101",
+ "sea175_ref_chaetodontoplus_caeruleopunctatus": "p101",
+ "sea175_ref_pomacanthus_xanthometopon": "p101",
+ "sea175_ref_pomacanthus_imperator": "p101",
+ "sea175_ref_pomacanthus_paru": "p101",
+ "sea175_ref_apolemichthys_griffisi": "p101",
+ "sea175_ref_pomacanthus_semicirculatus": "p101"
 };
 if(globalThis.PIC_INDEX){
  Object.assign(globalThis.PIC_INDEX,marineArt175);
