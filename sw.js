@@ -1,14 +1,55 @@
-const SHELL='exodex-web-204';
-const MEDIA='exodex-web-203';
+const SHELL='exodex-web-205', MEDIA='exodex-web-203';
 const base=new URL(self.registration.scope);
-const index=new URL('index.html',base).href;
-self.addEventListener('install',e=>e.waitUntil((async()=>{
- const r=await fetch(index,{cache:'no-store'});
- if(!r.ok||!(await r.clone().text()).includes('name="exodex-version" content="2.04"'))throw Error('Waiting for 2.04');
- try{const c=await caches.open(SHELL);await c.put(index,r)}catch{}
+const abs=name=>new URL(name,base).href;
+const index=abs('index.html');
+const release=["v205/app.css", "v205/media.js", "v205/profiles.js", "v205/guides.js", "v205/catalog.js", "v205/app.js", "v205/studio.js"];
+const files=new Set(release.map(abs));
+const check=async(r,key)=>{
+ if(!r.ok)throw Error('Download '+r.status);
+ if(key===index){
+  const page=await r.clone().text();
+  if(!page.includes('name="exodex-version" content="2.05"')||!page.includes('</html>'))throw Error('Incomplete entry');
+ }else if((r.headers.get('content-type')||'').includes('text/html'))throw Error('Bad asset');
+};
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+ const cache=await caches.open(SHELL);
+ const page=await fetch(index,{cache:'no-store'});
+ await check(page,index);
+ // Versioned assets are immutable. Do not promote a partial download.
+ await Promise.all([...files].map(async key=>{
+  const asset=await fetch(key,{cache:'force-cache'});
+  await check(asset,key);
+  await cache.put(key,asset)
+ }));
+ await cache.put(index,page);
  await self.skipWaiting()
 })()));
-self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+async function openApp(req){
+ let timer;
+ const online=fetch(req,{cache:'no-store'}).then(async r=>{
+  if(!r.ok)return null;
+  const page=await r.clone().text();
+  return page.includes('name="exodex-version"')&&page.includes('</html>')?r:null
+ }).catch(()=>null);
+ try{
+  const response=await Promise.race([online,new Promise(resolve=>{timer=setTimeout(()=>resolve(null),1600)})]);
+  if(response)return response;
+  const cache=await caches.open(SHELL);
+  const local=await cache.match(index);
+  if(local)return local
+ }catch{}finally{clearTimeout(timer)}
+ return (await online)||Response.error()
+}
+async function cached(req,key,bucket){
+ let c;
+ try{c=await caches.open(bucket);const hit=await c.match(key);if(hit)return hit}catch{}
+ const result=await fetch(req);
+ if(result.ok&&c&&!(result.headers.get('content-type')||'').includes('text/html')){
+  try{await c.put(key,result.clone())}catch{}
+ }
+ return result
+}
 self.addEventListener('fetch',event=>{
  const req=event.request;
  if(req.method!=='GET'||req.headers.has('range'))return;
@@ -16,25 +57,10 @@ self.addEventListener('fetch',event=>{
  if(loc.origin!==base.origin||!loc.pathname.startsWith(base.pathname))return;
  const name=loc.pathname.slice(base.pathname.length);
  if((!name||name==='index.html')&&req.mode==='navigate'){
-  event.respondWith((async()=>{
-   let c;try{c=await caches.open(SHELL)}catch{}
-   try{
-    const live=await fetch(req,{cache:'no-store'});
-    if(live.ok){
-     try{if(c&&live.headers.get('content-type')?.includes('text/html'))await c.put(index,live.clone())}catch{}
-     return live
-    }
-    return (c&&await c.match(index))||live
-   }catch(err){
-    const saved=c&&await c.match(index);if(saved)return saved;throw err
-   }
-  })());return
+  event.respondWith(openApp(req));return
  }
- if(!name.startsWith('v203/')&&!['exodex-icon-192.png','exodex-logo.png','manifest.json'].includes(name))return;
- event.respondWith((async()=>{
-  let c;try{c=await caches.open(MEDIA);const hit=await c.match(req);if(hit)return hit}catch{}
-  const result=await fetch(req);
-  if(result.ok&&c)try{await c.put(req,result.clone())}catch{}
-  return result
- })())
+ if(files.has(loc.href)){event.respondWith(cached(req,loc.href,SHELL));return}
+ if(name.startsWith('v203/')||['exodex-icon-192.png','exodex-logo.png','manifest.json'].includes(name)){
+  event.respondWith(cached(req,req,MEDIA))
+ }
 });
