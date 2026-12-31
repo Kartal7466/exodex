@@ -1,9 +1,10 @@
-const SHELL='exodex-web-203';
+const SHELL='exodex-web-204';
+const MEDIA='exodex-web-203';
 const base=new URL(self.registration.scope);
 const index=new URL('index.html',base).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const r=await fetch(index,{cache:'no-store'});
- if(!r.ok||!(await r.clone().text()).includes('name="exodex-version" content="2.03"'))throw Error('Waiting for 2.03');
+ if(!r.ok||!(await r.clone().text()).includes('name="exodex-version" content="2.04"'))throw Error('Waiting for 2.04');
  try{const c=await caches.open(SHELL);await c.put(index,r)}catch{}
  await self.skipWaiting()
 })()));
@@ -31,7 +32,7 @@ self.addEventListener('fetch',event=>{
  }
  if(!name.startsWith('v203/')&&!['exodex-icon-192.png','exodex-logo.png','manifest.json'].includes(name))return;
  event.respondWith((async()=>{
-  let c;try{c=await caches.open(SHELL);const hit=await c.match(req);if(hit)return hit}catch{}
+  let c;try{c=await caches.open(MEDIA);const hit=await c.match(req);if(hit)return hit}catch{}
   const result=await fetch(req);
   if(result.ok&&c)try{await c.put(req,result.clone())}catch{}
   return result
