@@ -1,14 +1,15 @@
-const SHELL='exodex-web-213', MEDIA='exodex-web-203';
+const SHELL='exodex-web-214', MEDIA='exodex-web-203';
 const base=new URL(self.registration.scope);
 const abs=name=>new URL(name,base).href;
 const index=abs('index.html');
-const release=["v208/app.css", "v208/media.js", "v205/profiles.js", "v205/guides.js", "v206/catalog.js", "v213/app.js", "v213/studio.js"];
+const release=["v208/app.css", "v214/media.js", "v205/profiles.js", "v205/guides.js", "v206/catalog.js", "v214/app.js", "v214/studio.js"];
+release.push('manifest.json?v=214','exodex-icon-192.png?v=214','exodex-logo.png?v=214');
 const files=new Set(release.map(abs));
 const check=async(r,key)=>{
  if(!r.ok)throw Error('Download '+r.status);
  if(key===index){
   const page=await r.clone().text();
-  if(!page.includes('name="exodex-version" content="2.13"')||!page.includes('</html>'))throw Error('Incomplete entry');
+  if(!page.includes('name="exodex-version" content="2.14"')||!page.includes('</html>'))throw Error('Incomplete entry');
  }else if((r.headers.get('content-type')||'').includes('text/html'))throw Error('Bad asset');
 };
 self.addEventListener('install',event=>event.waitUntil((async()=>{
@@ -24,7 +25,11 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
  await cache.put(index,page);
  await self.skipWaiting()
 })()));
-self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+ await self.clients.claim();
+ const keys=await caches.keys();
+ await Promise.all(keys.filter(k=>/^exodex-web-2(0[4-9]|1[0-2])$/.test(k)).map(k=>caches.delete(k)));
+})()));
 async function openApp(req){
  let timer;
  const online=fetch(req,{cache:'no-store'}).then(async r=>{
@@ -33,7 +38,7 @@ async function openApp(req){
   return page.includes('name="exodex-version"')&&page.includes('</html>')?r:null
  }).catch(()=>null);
  try{
-  const response=await Promise.race([online,new Promise(resolve=>{timer=setTimeout(()=>resolve(null),1600)})]);
+  const response=await Promise.race([online,new Promise(resolve=>{timer=setTimeout(()=>resolve(null),450)})]);
   if(response)return response;
   const cache=await caches.open(SHELL);
   const local=await cache.match(index);
@@ -60,7 +65,7 @@ self.addEventListener('fetch',event=>{
   event.respondWith(openApp(req));return
  }
  if(files.has(loc.href)){event.respondWith(cached(req,loc.href,SHELL));return}
- if(name.startsWith('v210/pair-')||name.startsWith('v209/sea-')||name.startsWith('v207/sea-')||name.startsWith('v203/')||['exodex-icon-192.png','exodex-logo.png','manifest.json'].includes(name)){
+ if(name.startsWith('v214/')||name.startsWith('v210/pair-')||name.startsWith('v209/sea-')||name.startsWith('v207/sea-')||name.startsWith('v203/')||['exodex-icon-192.png?v=214','exodex-logo.png','manifest.json?v=214'].includes(name)){
   event.respondWith(cached(req,req,MEDIA))
  }
 });

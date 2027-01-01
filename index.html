@@ -2,11 +2,11 @@
 <html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f8f4ea">
-<meta name="exodex-version" content="2.13">
-<title>Exodex 2.13 · Yaşam Alanlarım</title>
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" href="./exodex-icon-192.png" type="image/png">
-<link rel="apple-touch-icon" href="./exodex-icon-192.png">
+<meta name="exodex-version" content="2.14">
+<title>Exodex 2.14 · Yaşam Alanlarım</title>
+<link rel="manifest" href="./manifest.json?v=214">
+<link rel="icon" href="./exodex-icon-192.png?v=214" type="image/png">
+<link rel="apple-touch-icon" href="./exodex-icon-192.png?v=214">
 <style>
 html,body{margin:0;background:#f8f4ea}
 #opening205{position:fixed;inset:0;top:0;left:0;right:0;bottom:0;z-index:99999;box-sizing:border-box;overflow:auto;background:#f8f4ea;color:#133e33;font:16px/1.5 system-ui,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}
@@ -22,12 +22,12 @@ html,body{margin:0;background:#f8f4ea}
 </style></head>
 <body>
 <div id="opening205"><div>
-<strong>Exodex</strong>
+<img width="90" height="90" style="border-radius:23px;margin-bottom:12px" alt="" src="./exodex-icon-192.png?v=214"><strong>Exodex</strong>
 <div class="track" id="meter205" aria-hidden="true"><span id="fill205"></span></div>
 <p role="status" id="status205">Uygulama açılıyor…</p>
 <button type="button" hidden id="retry205">Tekrar dene</button>
 <button type="button" hidden id="guest205">Kaydetmeden aç</button>
-<small id="info205">Sürüm 2.13</small>
+<small id="info205">Sürüm 2.14</small>
 <noscript>Exodex için JavaScript’in açık olması gerekiyor.</noscript>
 </div></div>
 <div id="shell" style="visibility:hidden"><div id="head"></div><main id="main"></main><nav id="nav" aria-label="Ana menü"></nav></div>
@@ -52,7 +52,7 @@ html,body{margin:0;background:#f8f4ea}
    records:'Cihazdaki kayıtlar açılamadı. Verilerin değiştirilmedi. Tekrar dene veya geçici olarak kaydetmeden aç.'
   };
   el('status').textContent=reasons[where]||reasons.script;
-  el('info').textContent='2.13 · '+({files:'Yükleme',script:'Başlatma',records:'Kayıtlar'}[where]||'Başlatma');
+  el('info').textContent='2.14 · '+({files:'Yükleme',script:'Başlatma',records:'Kayıtlar'}[where]||'Başlatma');
   if(guest&&styled){el('guest').hidden=false;el('guest').onclick=function(){
    el('guest').hidden=true;failed=false;
    try{guest()}catch(err){fail('script')}
@@ -80,22 +80,22 @@ html,body{margin:0;background:#f8f4ea}
 })(window,document);
 </script>
 <link rel="stylesheet" media="print" data-exo205 href="./v208/app.css" onload="this.media='all';exBoot205.style()" >
-<script defer data-exo205 src="./v208/media.js" onload="exBoot205.progress()"></script>
+<script defer data-exo205 src="./v214/media.js" onload="exBoot205.progress()"></script>
 <script defer data-exo205 src="./v205/profiles.js" onload="exBoot205.progress()"></script>
 <script defer data-exo205 src="./v205/guides.js" onload="exBoot205.progress()"></script>
 <script defer data-exo205 src="./v206/catalog.js" onload="exBoot205.progress()"></script>
-<script defer data-exo205 src="./v213/app.js" onload="exBoot205.progress()"></script>
-<script defer data-exo205 src="./v213/studio.js" onload="exBoot205.progress()"></script>
+<script defer data-exo205 src="./v214/app.js" onload="exBoot205.progress()"></script>
+<script defer data-exo205 src="./v214/studio.js" onload="exBoot205.progress()"></script>
 <script>
 
 if('serviceWorker' in navigator)window.addEventListener('load',()=>{
- navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
+ navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{});
 });
 window.addEventListener('beforeinstallprompt',evt=>{
  evt.preventDefault();
  if(document.getElementById('install203')||window.VivaryumDevice||window.matchMedia('(display-mode: standalone)').matches)return;
  const bar=document.createElement('div');bar.id='install203';bar.style.cssText='position:fixed;bottom:84px;left:5%;width:90%;max-width:450px;background:#102920;color:white;padding:12px;border-radius:15px;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:2000';
- bar.innerHTML='<img width="34" height="34" alt="" src="./exodex-icon-192.png"><b style="flex:1;font-size:14px">Exodex</b><button style="background:#94e6c2;padding:9px 14px;border-radius:10px;color:#102920">Yükle</button><button aria-label="Kapat" style="padding:8px;color:white">✕</button>';
+ bar.innerHTML='<img width="34" height="34" alt="" src="./exodex-icon-192.png?v=214"><b style="flex:1;font-size:14px">Exodex</b><button style="background:#94e6c2;padding:9px 14px;border-radius:10px;color:#102920">Yükle</button><button aria-label="Kapat" style="padding:8px;color:white">✕</button>';
  const [install,close]=bar.querySelectorAll('button');close.onclick=()=>bar.remove();
  install.onclick=async()=>{bar.remove();try{await evt.prompt()}catch{}};
  document.body.appendChild(bar);
