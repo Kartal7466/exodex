@@ -8,6 +8,10 @@ const sizes=[[280,653],[320,568],[360,640],[360,800],[375,667],[375,812],[390,84
 const f=document.querySelector('iframe'),result=document.querySelector('#result'),details=document.querySelector('#details');
 f.onload=async()=>{
 const d=f.contentDocument,el=id=>d.getElementById(id),shell=el('shell'),main=el('main'),nav=el('nav'),head=el('head');
+const fonts=await Promise.all(['400','700'].map(async weight=>{
+  try{return (await d.fonts.load(weight+' 16px Manrope','Yaşam Alanlarım')).length>0}catch{return false}
+}));
+if(!fonts.every(Boolean)){result.textContent='Manrope yüklenemedi. Kontrol başlatılmadı.';return}
 let total=0,bad=0,issues={},min=9999;
 for(const s of screens){
  head.innerHTML=s.h;main.dataset.scene=s.key;main.innerHTML=s.b;nav.innerHTML=s.n;
@@ -28,7 +32,7 @@ for(const s of screens){
  }
  result.textContent=total+' kontrol';await new Promise(resolve=>setTimeout(resolve,0))
 }
-result.textContent=(total-bad)+' / '+total+' geçti. En küçük içerik yüksekliği '+min+' px. Manrope '+d.fonts.check('16px Manrope');
+result.textContent=(total-bad)+' / '+total+' geçti. En küçük içerik yüksekliği '+min+' px. Manrope 400 ve 700 yüklendi.';
 details.textContent=Object.entries(issues).map(([k,v])=>k+' ('+v.length+') '+v.slice(0,2).join(', ')).join('\n')+'\n'+sizes.map(v=>v.join('×')).join(' · ');
 };
 f.srcdoc='<!doctype html><html lang="tr"><link rel="stylesheet" href="../v208/app.css"><body><div id="shell"><div id="head"></div><main id="main"></main><nav id="nav"></nav></div>';
