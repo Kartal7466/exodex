@@ -1,14 +1,14 @@
-const SHELL='exodex-web-212', MEDIA='exodex-web-203';
+const SHELL='exodex-web-213', MEDIA='exodex-web-203';
 const base=new URL(self.registration.scope);
 const abs=name=>new URL(name,base).href;
 const index=abs('index.html');
-const release=["v208/app.css", "v208/media.js", "v205/profiles.js", "v205/guides.js", "v206/catalog.js", "v212/app.js", "v212/studio.js"];
+const release=["v208/app.css", "v208/media.js", "v205/profiles.js", "v205/guides.js", "v206/catalog.js", "v213/app.js", "v213/studio.js"];
 const files=new Set(release.map(abs));
 const check=async(r,key)=>{
  if(!r.ok)throw Error('Download '+r.status);
  if(key===index){
   const page=await r.clone().text();
-  if(!page.includes('name="exodex-version" content="2.12"')||!page.includes('</html>'))throw Error('Incomplete entry');
+  if(!page.includes('name="exodex-version" content="2.13"')||!page.includes('</html>'))throw Error('Incomplete entry');
  }else if((r.headers.get('content-type')||'').includes('text/html'))throw Error('Bad asset');
 };
 self.addEventListener('install',event=>event.waitUntil((async()=>{
