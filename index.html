@@ -2,8 +2,8 @@
 <html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f8f4ea">
-<meta name="exodex-version" content="2.05">
-<title>Exodex 2.05 · Yaşam Alanlarım</title>
+<meta name="exodex-version" content="2.06">
+<title>Exodex 2.06 · Yaşam Alanlarım</title>
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./exodex-icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./exodex-icon-192.png">
@@ -27,7 +27,7 @@ html,body{margin:0;background:#f8f4ea}
 <p role="status" id="status205">Uygulama açılıyor…</p>
 <button type="button" hidden id="retry205">Tekrar dene</button>
 <button type="button" hidden id="guest205">Kaydetmeden aç</button>
-<small id="info205">Sürüm 2.05</small>
+<small id="info205">Sürüm 2.06</small>
 <noscript>Exodex için JavaScript’in açık olması gerekiyor.</noscript>
 </div></div>
 <div id="shell" style="visibility:hidden"><div id="head"></div><main id="main"></main><nav id="nav" aria-label="Ana menü"></nav></div>
@@ -52,7 +52,7 @@ html,body{margin:0;background:#f8f4ea}
    records:'Cihazdaki kayıtlar açılamadı. Verilerin değiştirilmedi. Tekrar dene veya geçici olarak kaydetmeden aç.'
   };
   el('status').textContent=reasons[where]||reasons.script;
-  el('info').textContent='2.05 · '+({files:'Yükleme',script:'Başlatma',records:'Kayıtlar'}[where]||'Başlatma');
+  el('info').textContent='2.06 · '+({files:'Yükleme',script:'Başlatma',records:'Kayıtlar'}[where]||'Başlatma');
   if(guest&&styled){el('guest').hidden=false;el('guest').onclick=function(){
    el('guest').hidden=true;failed=false;
    try{guest()}catch(err){fail('script')}
@@ -79,13 +79,13 @@ html,body{margin:0;background:#f8f4ea}
  };
 })(window,document);
 </script>
-<link rel="stylesheet" media="print" data-exo205 href="./v205/app.css" onload="this.media='all';exBoot205.style()" >
+<link rel="stylesheet" media="print" data-exo205 href="./v206/app.css" onload="this.media='all';exBoot205.style()" >
 <script defer data-exo205 src="./v205/media.js" onload="exBoot205.progress()"></script>
 <script defer data-exo205 src="./v205/profiles.js" onload="exBoot205.progress()"></script>
 <script defer data-exo205 src="./v205/guides.js" onload="exBoot205.progress()"></script>
-<script defer data-exo205 src="./v205/catalog.js" onload="exBoot205.progress()"></script>
-<script defer data-exo205 src="./v205/app.js" onload="exBoot205.progress()"></script>
-<script defer data-exo205 src="./v205/studio.js" onload="exBoot205.progress()"></script>
+<script defer data-exo205 src="./v206/catalog.js" onload="exBoot205.progress()"></script>
+<script defer data-exo205 src="./v206/app.js" onload="exBoot205.progress()"></script>
+<script defer data-exo205 src="./v206/studio.js" onload="exBoot205.progress()"></script>
 <script>
 
 if('serviceWorker' in navigator)window.addEventListener('load',()=>{
