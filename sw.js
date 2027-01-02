@@ -1,24 +1,26 @@
-const SHELL='exodex-web-215', MEDIA='exodex-web-203';
+const SHELL='exodex-web-216', MEDIA='exodex-web-203';
 const base=new URL(self.registration.scope);
 const abs=name=>new URL(name,base).href;
 const index=abs('index.html');
-const release=["v208/app.css", "v214/media.js", "v205/profiles.js", "v205/guides.js", "v206/catalog.js", "v215/app.js", "v215/studio.js"];
-release.push('manifest.json','v215/frog-192.png','v215/frog-512.png','v215/frog-maskable.png','v215/canopy.webp','apple-touch-icon.png?v=215');
+const release=["v208/app.css", "v214/media.js", "v205/profiles.js", "v205/guides.js", "v206/catalog.js", "v216/app.js", "v216/studio.js"];
+release.push('manifest.json','v216/frog-192.png','v216/frog-512.png','v216/frog-maskable.png','v215/canopy.webp','apple-touch-icon.png?v=216');
 const files=new Set(release.map(abs));
 const check=async(r,key)=>{
  if(!r.ok)throw Error('Download '+r.status);
  if(key===index){
   const page=await r.clone().text();
-  if(!page.includes('name="exodex-version" content="2.15"')||!page.includes('</html>'))throw Error('Incomplete entry');
+  if(!page.includes('name="exodex-version" content="2.16"')||!page.includes('</html>'))throw Error('Incomplete entry');
  }else if((r.headers.get('content-type')||'').includes('text/html'))throw Error('Bad asset');
 };
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(SHELL);
- const page=await fetch(index,{cache:'no-store'});
+ const page=await fetch(abs('ac.html'),{cache:'no-store'});
  await check(page,index);
  // Versioned assets are immutable. Do not promote a partial download.
  await Promise.all([...files].map(async key=>{
-  const asset=await fetch(key,{cache:key===abs('manifest.json')?'no-cache':'force-cache'});
+  const manifest=key===abs('manifest.json');
+  const asset=await fetch(manifest?key+'?release=216':key,{cache:manifest?'no-store':'force-cache'});
+  if(manifest&&!(await asset.clone().json()).icons?.some(i=>i.src==='v216/frog-512.png'))throw Error('Outdated manifest');
   await check(asset,key);
   await cache.put(key,asset)
  }));
@@ -35,7 +37,8 @@ async function openApp(req){
  const online=fetch(req,{cache:'no-store'}).then(async r=>{
   if(!r.ok)return null;
   const page=await r.clone().text();
-  return page.includes('name="exodex-version"')&&page.includes('</html>')?r:null
+  const tag=page.match(/name="exodex-version" content="([0-9.]+)"/);
+  return tag&&tag[1].localeCompare('2.16','en',{numeric:true})>=0&&page.includes('</html>')?r:null
  }).catch(()=>null);
  try{
   const response=await Promise.race([online,new Promise(resolve=>{timer=setTimeout(()=>resolve(null),450)})]);
@@ -61,11 +64,11 @@ self.addEventListener('fetch',event=>{
  const loc=new URL(req.url);
  if(loc.origin!==base.origin||!loc.pathname.startsWith(base.pathname))return;
  const name=loc.pathname.slice(base.pathname.length);
- if((!name||name==='index.html')&&req.mode==='navigate'){
+ if((!name||name==='index.html'||name==='ac.html')&&req.mode==='navigate'){
   event.respondWith(openApp(req));return
  }
  if(name==='manifest.json'){
-  event.respondWith(fetch(req,{cache:'no-cache'}).then(r=>r.ok?r:cached(req,abs('manifest.json'),SHELL)).catch(()=>cached(req,abs('manifest.json'),SHELL)));return
+  event.respondWith(cached(req,abs('manifest.json'),SHELL));return
  }
  if(files.has(loc.href)){event.respondWith(cached(req,loc.href,SHELL));return}
  if(name.startsWith('v214/')||name.startsWith('v210/pair-')||name.startsWith('v209/sea-')||name.startsWith('v207/sea-')||name.startsWith('v203/')){

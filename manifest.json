@@ -8,22 +8,23 @@
   "theme_color": "#0b1d16",
   "icons": [
     {
-      "src": "v215/frog-192.png",
+      "src": "v216/frog-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "v215/frog-512.png",
+      "src": "v216/frog-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "v215/frog-maskable.png",
+      "src": "v216/frog-maskable.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
     }
-  ]
+  ],
+  "scope": "./"
 }

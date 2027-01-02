@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#081e19">
+<meta name="exodex-version" content="2.16">
+<title>Exodex 2.16 · Yaşam Alanlarım</title>
+<link rel="manifest" href="./manifest.json?release=216">
+<link rel="icon" href="./v216/frog-192.png" type="image/png">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=216">
+<link rel="preload" as="image" href="./v215/canopy.webp"><style>html,body{margin:0;background:#081e19}
+#opening205{position:fixed;inset:0;z-index:99999;overflow:auto;display:flex;background:#081e19;color:#f8f6e9;font:15px/1.5 Manrope,system-ui,sans-serif;text-align:center;transition:opacity .32s ease}
+#opening205:before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 42%,#031c1740 54%,#041d19eb 79%,#041d19),url("./v215/canopy.webp") center 39%/cover no-repeat;pointer-events:none}
+#opening205>div{position:relative;width:min(82%,350px);margin:auto auto 0;padding:0 0 max(7vh,env(safe-area-inset-bottom));box-sizing:border-box}
+#opening205 strong{display:block;font:800 clamp(42px,7vh,72px)/1.16 Manrope,system-ui,sans-serif;letter-spacing:-.065em;color:#fffdf1}
+#opening205 small{display:block;font:500 11px/1.4 system-ui;letter-spacing:.08em;color:#a1bdb0;margin-top:20px}
+#opening205 p{font:500 14px/1.5 Manrope,system-ui,sans-serif;margin:13px 0;color:#eef7ee}
+#opening205 button{border:none;border-radius:16px;min-height:46px;background:#c6ee89;color:#0a3025;font:700 15px system-ui;width:100%;margin:6px auto}
+#opening205 [hidden]{display:none!important}
+#opening205 #guest205{background:#e0eae0}
+#opening205 .track{width:72%;height:4px;margin:26px auto 0;overflow:hidden;border-radius:12px;background:#ffffff38}
+#opening205 #fill205{display:block;height:100%;width:6%;border-radius:12px;background:linear-gradient(90deg,#80bc55,#d3fa96);transition:width .32s}
+#opening205 .brand215{display:block;margin:auto auto 8px;border-radius:26%;box-shadow:0 0 0 1px #ffffff30}
+#opening205:not(.replay216):has(#retry205:not([hidden]))>div{background:#041d19ed;padding:22px;border-radius:22px;margin:auto}
+@media(min-aspect-ratio:4/5){
+#opening205:before{background:linear-gradient(90deg,transparent 32%,#081e19 63%),url("./v215/canopy.webp") left 40%/60% auto no-repeat}
+#opening205>div{margin:auto 6% auto auto;width:38%;padding:0}
+}
+@media(prefers-reduced-motion:reduce){#opening205,#opening205 #fill205{transition:none}}
+
+#opening205.replay216 button{width:124px;min-height:42px}
+#opening205.replay216 p{margin:7px 0}
+#opening205.replay216 small{margin-top:7px}
+@media(max-aspect-ratio:1/2){
+ #opening205:before{background-size:100% 100%,auto 86%;background-position:center,center top}
+}
+@media(max-height:590px){
+ #opening205>div{padding-bottom:16px}
+ #opening205 small{margin-top:6px}
+ #opening205 .track{margin-top:9px}
+ #opening205 .brand215{width:36px;height:36px}
+ #opening205 strong{font-size:34px}
+ #opening205 p{margin:6px 0}
+}
+</style></head>
+<body>
+<div id="opening205"><div>
+<img class="brand215" width="50" height="50" alt="" src="./v216/frog-192.png"><strong>Exodex</strong>
+<div class="track" id="meter205" aria-hidden="true"><span id="fill205"></span></div>
+<p role="status" id="status205">Uygulama açılıyor…</p>
+<button type="button" hidden id="retry205">Tekrar dene</button>
+<button type="button" hidden id="guest205">Kaydetmeden aç</button>
+<small id="info205">Sürüm 2.16</small>
+<noscript>Exodex için JavaScript’in açık olması gerekiyor.</noscript>
+</div></div>
+<div id="shell" style="visibility:hidden"><div id="head"></div><main id="main"></main><nav id="nav" aria-label="Ana menü"></nav></div>
+<dialog id="dialog"></dialog><div id="toast" role="status"></div>
+<script>
+(function(w,d){
+ var el=function(id){return d.getElementById(id+'205')};
+ var begin215=Date.now(),quiet215=w.matchMedia&&w.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ var failed=false,done=false,loaded=0,styled=false,rendered=false,phase='files';
+ var template216=el('opening').cloneNode(true);
+ // A replay never restarts the application, resets a form or opens a second session.
+ w.showIntro216=function(){
+  if(!done||el('opening'))return;
+  var card=template216.cloneNode(true),last=d.activeElement;
+  card.className='replay216';card.setAttribute('role','dialog');card.setAttribute('aria-label','Exodex 2.16');
+  card.querySelector('#meter205').hidden=true;
+  card.querySelector('#status205').textContent='Kırmızı gözlü ağaç kurbağası';
+  var btn=card.querySelector('#retry205');
+  btn.hidden=false;btn.textContent='Kapat';btn.type='button';
+  function close(){card.remove();d.removeEventListener('keydown',onKey,true);if(last&&last.isConnected)last.focus()}
+  function onKey(e){if(e.key==='Escape'){e.stopPropagation();close()}else if(e.key==='Tab'){e.preventDefault();btn.focus()}}
+  d.addEventListener('keydown',onKey,true);
+  btn.onclick=close;d.body.appendChild(card);btn.focus()
+ };
+ var slow=setTimeout(function(){
+  if(done||failed)return;
+  el('retry').hidden=false;
+  el('status').textContent=phase==='files'?'Dosyalar yükleniyor. Bağlantı yavaşsa biraz daha sürebilir.':'Cihazdaki kayıtlar bekleniyor…';
+ },9500);
+ el('retry').onclick=function(){w.location.reload()};
+ function fail(where,guest){
+  if(done||failed)return;
+  failed=true;clearTimeout(slow);
+  el('meter').hidden=true;el('retry').hidden=false;
+  var reasons={
+   files:'Uygulama dosyaları yüklenemedi. İnternet bağlantını kontrol edip tekrar dene.',
+   script:'Uygulama başlatılamadı. Tekrar dene. Sorun sürerse Exodex’i tarayıcıdan açabilirsin.',
+   records:'Cihazdaki kayıtlar açılamadı. Verilerin değiştirilmedi. Tekrar dene veya geçici olarak kaydetmeden aç.'
+  };
+  el('status').textContent=reasons[where]||reasons.script;
+  el('info').textContent='2.16 · '+({files:'Yükleme',script:'Başlatma',records:'Kayıtlar'}[where]||'Başlatma');
+  if(guest&&styled){el('guest').hidden=false;el('guest').onclick=function(){
+   el('guest').hidden=true;failed=false;
+   try{guest()}catch(err){fail('script')}
+  }}
+ }
+ function reveal(){
+  if(done||failed||!styled||!rendered)return;
+  done=true;clearTimeout(slow);
+  var cover=el('opening');
+  el('retry').hidden=true;el('fill').style.width='100%';el('status').textContent='Hazır';
+  setTimeout(function(){
+   d.getElementById('shell').style.visibility='';
+   cover.style.opacity='0';cover.style.pointerEvents='none';
+   setTimeout(function(){if(cover.parentNode)cover.parentNode.removeChild(cover)},quiet215?0:340)
+  },Math.max(0,1900-(Date.now()-begin215)));
+  w.removeEventListener('error',errors,true)
+ }
+ function errors(ev){
+  if(done||failed)return;
+  if(ev.target===w){fail('script');return}
+  if(ev.target&&ev.target.hasAttribute&&ev.target.hasAttribute('data-exo205'))fail('files')
+ }
+ w.addEventListener('error',errors,true);
+ w.exBoot205={
+  progress:function(){if(!done&&!failed&&phase==='files'){el('fill').style.width=(6+Math.floor(80*(++loaded)/6))+'%';if(loaded===2)el('status').textContent='Ansiklopedi hazırlanıyor…'}},
+  style:function(){styled=true;reveal()},
+  records:function(){phase='records';if(!done&&!failed){el('status').textContent='Kayıtlar açılıyor…';el('fill').style.width='94%'}},
+  ready:function(){rendered=true;reveal()},fail:fail
+ };
+})(window,document);
+</script>
+<link rel="stylesheet" media="print" data-exo205 href="./v208/app.css" onload="this.media='all';exBoot205.style()" >
+<script defer data-exo205 src="./v214/media.js" onload="exBoot205.progress()"></script>
+<script defer data-exo205 src="./v205/profiles.js" onload="exBoot205.progress()"></script>
+<script defer data-exo205 src="./v205/guides.js" onload="exBoot205.progress()"></script>
+<script defer data-exo205 src="./v206/catalog.js" onload="exBoot205.progress()"></script>
+<script defer data-exo205 src="./v216/app.js" onload="exBoot205.progress()"></script>
+<script defer data-exo205 src="./v216/studio.js" onload="exBoot205.progress()"></script>
+<script>
+
+if('serviceWorker' in navigator)window.addEventListener('load',()=>{
+ navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
+  // Check again when a long-running installed window returns to the foreground.
+  let last=Date.now();
+  if(location.pathname.endsWith('/ac.html'))reg.update().catch(()=>{});
+  document.addEventListener('visibilitychange',()=>{
+   if(!document.hidden && Date.now()-last>60000){last=Date.now();reg.update().catch(()=>{})}
+  });
+  navigator.serviceWorker.addEventListener('controllerchange',async()=>{
+   try{
+    const page=await fetch('./index.html',{cache:'no-store'});
+    if(!page.ok)return;
+    const tag=(await page.text()).match(/name="exodex-version" content="([0-9.]+)"/);
+    if(!tag||tag[1].localeCompare('2.16','en',{numeric:true})<=0||document.getElementById('update216'))return;
+    const box=document.createElement('div');box.id='update216';
+    box.style.cssText='position:fixed;bottom:96px;left:5%;right:5%;max-width:420px;margin:auto;z-index:10002;background:#143d30;color:white;padding:16px;border-radius:16px;font:14px system-ui';
+    box.innerHTML='Yeni sürüm hazır. Açık çalışmanı kaydettikten sonra yenile.<br><button>Yenile</button> <button>Sonra</button>';
+    box.firstElementChild.nextElementSibling.onclick=()=>location.reload();
+    box.lastElementChild.onclick=()=>box.remove();
+    document.body.appendChild(box);
+   }catch{}
+  })
+ }).catch(()=>{});
+});
+window.addEventListener('beforeinstallprompt',evt=>{
+ evt.preventDefault();
+ if(document.getElementById('install203')||window.VivaryumDevice||window.matchMedia('(display-mode: standalone)').matches)return;
+ const bar=document.createElement('div');bar.id='install203';bar.style.cssText='position:fixed;bottom:84px;left:5%;width:90%;max-width:450px;background:#102920;color:white;padding:12px;border-radius:15px;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:2000';
+ bar.innerHTML='<img width="34" height="34" alt="" src="./v216/frog-192.png"><b style="flex:1;font-size:14px">Exodex</b><button style="background:#94e6c2;padding:9px 14px;border-radius:10px;color:#102920">Yükle</button><button aria-label="Kapat" style="padding:8px;color:white">✕</button>';
+ const [install,close]=bar.querySelectorAll('button');close.onclick=()=>bar.remove();
+ install.onclick=async()=>{bar.remove();try{await evt.prompt()}catch{}};
+ document.body.appendChild(bar);
+});
+
+</script>
+</body></html>
