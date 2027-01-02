@@ -2,8 +2,8 @@
 <html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#081e19">
-<meta name="exodex-version" content="2.16">
-<title>Exodex 2.16 · Yaşam Alanlarım</title>
+<meta name="exodex-version" content="2.17">
+<title>Exodex 2.17 · Yaşam Alanlarım</title>
 <link rel="manifest" href="./manifest.json?release=216">
 <link rel="icon" href="./v216/frog-192.png" type="image/png">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=216">
@@ -49,7 +49,7 @@
 <p role="status" id="status205">Uygulama açılıyor…</p>
 <button type="button" hidden id="retry205">Tekrar dene</button>
 <button type="button" hidden id="guest205">Kaydetmeden aç</button>
-<small id="info205">Sürüm 2.16</small>
+<small id="info205">Sürüm 2.17</small>
 <noscript>Exodex için JavaScript’in açık olması gerekiyor.</noscript>
 </div></div>
 <div id="shell" style="visibility:hidden"><div id="head"></div><main id="main"></main><nav id="nav" aria-label="Ana menü"></nav></div>
@@ -64,7 +64,7 @@
  w.showIntro216=function(){
   if(!done||el('opening'))return;
   var card=template216.cloneNode(true),last=d.activeElement;
-  card.className='replay216';card.setAttribute('role','dialog');card.setAttribute('aria-label','Exodex 2.16');
+  card.className='replay216';card.setAttribute('role','dialog');card.setAttribute('aria-label','Exodex 2.17');
   card.querySelector('#meter205').hidden=true;
   card.querySelector('#status205').textContent='Kırmızı gözlü ağaç kurbağası';
   var btn=card.querySelector('#retry205');
@@ -90,7 +90,7 @@
    records:'Cihazdaki kayıtlar açılamadı. Verilerin değiştirilmedi. Tekrar dene veya geçici olarak kaydetmeden aç.'
   };
   el('status').textContent=reasons[where]||reasons.script;
-  el('info').textContent='2.16 · '+({files:'Yükleme',script:'Başlatma',records:'Kayıtlar'}[where]||'Başlatma');
+  el('info').textContent='2.17 · '+({files:'Yükleme',script:'Başlatma',records:'Kayıtlar'}[where]||'Başlatma');
   if(guest&&styled){el('guest').hidden=false;el('guest').onclick=function(){
    el('guest').hidden=true;failed=false;
    try{guest()}catch(err){fail('script')}
@@ -115,20 +115,22 @@
  }
  w.addEventListener('error',errors,true);
  w.exBoot205={
-  progress:function(){if(!done&&!failed&&phase==='files'){el('fill').style.width=(6+Math.floor(80*(++loaded)/6))+'%';if(loaded===2)el('status').textContent='Ansiklopedi hazırlanıyor…'}},
+  progress:function(){if(!done&&!failed&&phase==='files'){el('fill').style.width=(6+Math.floor(80*(++loaded)/7))+'%';if(loaded===2)el('status').textContent='Ansiklopedi hazırlanıyor…'}},
   style:function(){styled=true;reveal()},
   records:function(){phase='records';if(!done&&!failed){el('status').textContent='Kayıtlar açılıyor…';el('fill').style.width='94%'}},
   ready:function(){rendered=true;reveal()},fail:fail
  };
 })(window,document);
 </script>
+<link rel="stylesheet" href="./v217/profile.css" data-exo205>
 <link rel="stylesheet" media="print" data-exo205 href="./v208/app.css" onload="this.media='all';exBoot205.style()" >
 <script defer data-exo205 src="./v214/media.js" onload="exBoot205.progress()"></script>
 <script defer data-exo205 src="./v205/profiles.js" onload="exBoot205.progress()"></script>
 <script defer data-exo205 src="./v205/guides.js" onload="exBoot205.progress()"></script>
 <script defer data-exo205 src="./v206/catalog.js" onload="exBoot205.progress()"></script>
-<script defer data-exo205 src="./v216/app.js" onload="exBoot205.progress()"></script>
-<script defer data-exo205 src="./v216/studio.js" onload="exBoot205.progress()"></script>
+<script defer data-exo205 src="./v217/app.js" onload="exBoot205.progress()"></script>
+<script defer data-exo205 src="./v217/profile.js" onload="exBoot205.progress()"></script>
+<script defer data-exo205 src="./v217/studio.js" onload="exBoot205.progress()"></script>
 <script>
 
 if('serviceWorker' in navigator)window.addEventListener('load',()=>{
@@ -144,7 +146,7 @@ if('serviceWorker' in navigator)window.addEventListener('load',()=>{
     const page=await fetch('./index.html',{cache:'no-store'});
     if(!page.ok)return;
     const tag=(await page.text()).match(/name="exodex-version" content="([0-9.]+)"/);
-    if(!tag||tag[1].localeCompare('2.16','en',{numeric:true})<=0||document.getElementById('update216'))return;
+    if(!tag||tag[1].localeCompare('2.17','en',{numeric:true})<=0||document.getElementById('update216'))return;
     const box=document.createElement('div');box.id='update216';
     box.style.cssText='position:fixed;bottom:96px;left:5%;right:5%;max-width:420px;margin:auto;z-index:10002;background:#143d30;color:white;padding:16px;border-radius:16px;font:14px system-ui';
     box.innerHTML='Yeni sürüm hazır. Açık çalışmanı kaydettikten sonra yenile.<br><button>Yenile</button> <button>Sonra</button>';
@@ -157,7 +159,7 @@ if('serviceWorker' in navigator)window.addEventListener('load',()=>{
 });
 window.addEventListener('beforeinstallprompt',evt=>{
  evt.preventDefault();
- if(document.getElementById('install203')||window.VivaryumDevice||window.matchMedia('(display-mode: standalone)').matches)return;
+ if(location.pathname.endsWith('/dene.html')||document.getElementById('install203')||window.VivaryumDevice||window.matchMedia('(display-mode: standalone)').matches)return;
  const bar=document.createElement('div');bar.id='install203';bar.style.cssText='position:fixed;bottom:84px;left:5%;width:90%;max-width:450px;background:#102920;color:white;padding:12px;border-radius:15px;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:2000';
  bar.innerHTML='<img width="34" height="34" alt="" src="./v216/frog-192.png"><b style="flex:1;font-size:14px">Exodex</b><button style="background:#94e6c2;padding:9px 14px;border-radius:10px;color:#102920">Yükle</button><button aria-label="Kapat" style="padding:8px;color:white">✕</button>';
  const [install,close]=bar.querySelectorAll('button');close.onclick=()=>bar.remove();

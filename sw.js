@@ -1,20 +1,20 @@
-const SHELL='exodex-web-216', MEDIA='exodex-web-203';
+const SHELL='exodex-web-217', MEDIA='exodex-web-203';
 const base=new URL(self.registration.scope);
 const abs=name=>new URL(name,base).href;
 const index=abs('index.html');
-const release=["v208/app.css", "v214/media.js", "v205/profiles.js", "v205/guides.js", "v206/catalog.js", "v216/app.js", "v216/studio.js"];
-release.push('manifest.json','v216/frog-192.png','v216/frog-512.png','v216/frog-maskable.png','v215/canopy.webp','apple-touch-icon.png?v=216');
+const release=["v208/app.css", "v214/media.js", "v205/profiles.js", "v205/guides.js", "v206/catalog.js", "v217/app.js", "v217/studio.js", "v217/profile.css", "v217/profile.js"];
+release.push('v217/fish.webp','v217/treefrog.webp','v217/leopard.webp','v217/betta.webp','v217/clown.webp','v217/shrimp.webp','v217/hab0.webp','v217/hab3.webp','v217/wood.webp','manifest.json','v216/frog-192.png','v216/frog-512.png','v216/frog-maskable.png','v215/canopy.webp','apple-touch-icon.png?v=216');
 const files=new Set(release.map(abs));
 const check=async(r,key)=>{
  if(!r.ok)throw Error('Download '+r.status);
  if(key===index){
   const page=await r.clone().text();
-  if(!page.includes('name="exodex-version" content="2.16"')||!page.includes('</html>'))throw Error('Incomplete entry');
+  if(!page.includes('name="exodex-version" content="2.17"')||!page.includes('</html>'))throw Error('Incomplete entry');
  }else if((r.headers.get('content-type')||'').includes('text/html'))throw Error('Bad asset');
 };
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(SHELL);
- const page=await fetch(abs('ac.html'),{cache:'no-store'});
+ const page=await fetch(abs('dene.html'),{cache:'no-store'});
  await check(page,index);
  // Versioned assets are immutable. Do not promote a partial download.
  await Promise.all([...files].map(async key=>{
@@ -38,7 +38,7 @@ async function openApp(req){
   if(!r.ok)return null;
   const page=await r.clone().text();
   const tag=page.match(/name="exodex-version" content="([0-9.]+)"/);
-  return tag&&tag[1].localeCompare('2.16','en',{numeric:true})>=0&&page.includes('</html>')?r:null
+  return tag&&tag[1].localeCompare('2.17','en',{numeric:true})>=0&&page.includes('</html>')?r:null
  }).catch(()=>null);
  try{
   const response=await Promise.race([online,new Promise(resolve=>{timer=setTimeout(()=>resolve(null),450)})]);
@@ -64,14 +64,14 @@ self.addEventListener('fetch',event=>{
  const loc=new URL(req.url);
  if(loc.origin!==base.origin||!loc.pathname.startsWith(base.pathname))return;
  const name=loc.pathname.slice(base.pathname.length);
- if((!name||name==='index.html'||name==='ac.html')&&req.mode==='navigate'){
+ if((!name||name==='index.html'||name==='ac.html'||name==='dene.html')&&req.mode==='navigate'){
   event.respondWith(openApp(req));return
  }
  if(name==='manifest.json'){
   event.respondWith(cached(req,abs('manifest.json'),SHELL));return
  }
  if(files.has(loc.href)){event.respondWith(cached(req,loc.href,SHELL));return}
- if(name.startsWith('v214/')||name.startsWith('v210/pair-')||name.startsWith('v209/sea-')||name.startsWith('v207/sea-')||name.startsWith('v203/')){
+ if(name.startsWith('v217/')||name.startsWith('v214/')||name.startsWith('v210/pair-')||name.startsWith('v209/sea-')||name.startsWith('v207/sea-')||name.startsWith('v203/')){
   event.respondWith(cached(req,req,MEDIA))
  }
 });
