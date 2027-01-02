@@ -1,8 +1,8 @@
-const SHELL='exodex-web-217', MEDIA='exodex-web-203';
+const SHELL='exodex-web-217b', MEDIA='exodex-web-203';
 const base=new URL(self.registration.scope);
 const abs=name=>new URL(name,base).href;
 const index=abs('index.html');
-const release=["v208/app.css", "v214/media.js", "v205/profiles.js", "v205/guides.js", "v206/catalog.js", "v217/app.js", "v217/studio.js", "v217/profile.css", "v217/profile.js"];
+const release=["v208/app.css", "v214/media.js", "v205/profiles.js", "v205/guides.js", "v206/catalog.js", "v217/app-hd.js", "v217/studio.js", "v217/profile.css", "v217/profile.js"];
 release.push('v217/fish.webp','v217/treefrog.webp','v217/leopard.webp','v217/betta.webp','v217/clown.webp','v217/shrimp.webp','v217/hab0.webp','v217/hab3.webp','v217/wood.webp','manifest.json','v216/frog-192.png','v216/frog-512.png','v216/frog-maskable.png','v215/canopy.webp','apple-touch-icon.png?v=216');
 const files=new Set(release.map(abs));
 const check=async(r,key)=>{
